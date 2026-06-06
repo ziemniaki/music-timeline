@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oś czasu: ewolucja muzyki i języka</title>
+  <style>
+    :root {
+      --paper: #f7f7f2;
+      --ink: #18212a;
+      --muted: #5c6872;
+      --line: #d7ded6;
+      --panel: #ffffff;
+      --green: #1f7a68;
+      --rust: #b65335;
+      --blue: #2472a5;
+      --gold: #9a7318;
+      --violet: #6c5b8c;
+      --rose: #b04463;
+      --shadow: 0 18px 48px rgba(24, 33, 42, 0.14);
+      --radius: 8px;
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(31, 122, 104, 0.06), transparent 24%, rgba(182, 83, 53, 0.05) 52%, transparent 72%, rgba(36, 114, 165, 0.06)),
+        var(--paper);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 24px;
+      background: rgba(247, 247, 242, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 230px;
+    }
+
+    .brand svg {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+    }
+
+    .brand span {
+      display: block;
+      font-weight: 750;
+      line-height: 1.05;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      width: min(360px, 38vw);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 38px;
+    }
+
+    .pill.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .intro {
+      padding: 24px 24px 18px;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 1080px;
+      color: #33424f;
+      font-size: 17px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.76);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      color: #34424f;
+      font-size: 13px;
+    }
+
+    .stat strong {
+      color: var(--ink);
+    }
+
+    .timeline-section {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 4px 0 22px;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: 184px minmax(0, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.64);
+    }
+
+    .lane-labels {
+      position: relative;
+      z-index: 4;
+      background: rgba(247, 247, 242, 0.96);
+      border-right: 1px solid var(--line);
+    }
+
+    .lane-label {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      padding: 0 14px;
+      display: flex;
+      align-items: flex-start;
+      color: #2b3641;
+      font-weight: 680;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .timeline-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-color: var(--muted) transparent;
+    }
+
+    .timeline-canvas {
+      position: relative;
+      width: 5600px;
+      min-height: 760px;
+      background:
+        repeating-linear-gradient(90deg, rgba(24, 33, 42, 0.04) 0, rgba(24, 33, 42, 0.04) 1px, transparent 1px, transparent 220px),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.52));
+    }
+
+    .axis-line {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      top: 54px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--green), var(--rust), var(--blue), var(--gold));
+    }
+
+    .tick {
+      position: absolute;
+      top: 39px;
+      width: 1px;
+      bottom: 24px;
+      background: rgba(24, 33, 42, 0.10);
+    }
+
+    .tick span {
+      position: absolute;
+      top: -32px;
+      left: -50px;
+      width: 100px;
+      text-align: center;
+      color: #46515c;
+      font-size: 12px;
+      white-space: normal;
+    }
+
+    .lane-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(24, 33, 42, 0.09);
+    }
+
+    .range-bar {
+      position: absolute;
+      height: 7px;
+      border-radius: 999px;
+      opacity: 0.64;
+      background: var(--lane-color, var(--green));
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.84);
+    }
+
+    .event-card {
+      position: absolute;
+      width: 66px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      border: 1px solid rgba(24, 33, 42, 0.16);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 8px 18px rgba(24, 33, 42, 0.10);
+      padding: 5px 6px;
+      text-align: center;
+      color: var(--ink);
+      transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+    }
+
+    .event-card::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -15px;
+      width: 2px;
+      height: 15px;
+      background: var(--lane-color, var(--green));
+      transform: translateX(-50%);
+      opacity: 0.78;
+    }
+
+    .event-card::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -20px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--lane-color, var(--green));
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(24, 33, 42, 0.14);
+      transform: translateX(-50%);
+    }
+
+    .event-card:hover,
+    .event-card:focus-visible {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: var(--shadow);
+      border-color: rgba(24, 33, 42, 0.28);
+      outline: none;
+    }
+
+    .marker-symbol {
+      color: var(--lane-color, var(--green));
+      font-size: 19px;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .marker-date {
+      color: #33424f;
+      font-size: 10px;
+      font-weight: 760;
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .event-source {
+      flex: 0 0 auto;
+      color: #fff;
+      background: var(--lane-color, var(--green));
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-weight: 700;
+    }
+
+    .event-time {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .event-title {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 760;
+      line-height: 1.22;
+    }
+
+    .event-group {
+      margin-top: 8px;
+      color: #53616c;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .details-band {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 26px 24px 48px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .descriptive-grid,
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .info-tile,
+    .model-block {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+      padding: 14px;
+    }
+
+    .info-tile {
+      border-left: 6px solid var(--lane-color, var(--green));
+      text-align: left;
+      min-height: 132px;
+    }
+
+    .info-tile .event-title {
+      -webkit-line-clamp: 2;
+    }
+
+    .model-block p,
+    .source-list li {
+      margin: 0 0 10px;
+    }
+
+    .model-block p:last-child,
+    .source-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    details {
+      border-top: 1px solid var(--line);
+      padding: 18px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 760;
+      font-size: 18px;
+      list-style-position: inside;
+    }
+
+    .table-wrap {
+      margin-top: 14px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1180px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #eff3ee;
+      color: #26333f;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    td:first-child {
+      font-weight: 730;
+    }
+
+    .source-list {
+      columns: 2;
+      column-gap: 32px;
+      margin: 14px 0 0;
+      padding-left: 20px;
+    }
+
+    .ref {
+      color: var(--muted);
+      font-weight: 720;
+    }
+
+    .source-link {
+      color: var(--blue);
+      font-weight: 720;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .source-link:hover,
+    .source-link:focus-visible {
+      color: #164f76;
+    }
+
+    .source-links {
+      display: grid;
+      gap: 7px;
+    }
+
+    .source-links.compact {
+      margin-top: 7px;
+      gap: 5px;
+    }
+
+    .source-item {
+      display: grid;
+      gap: 2px;
+    }
+
+    .doi-label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .source-list .doi-label,
+    td .doi-label {
+      display: block;
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(18, 24, 30, 0.48);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(860px, 100%);
+      max-height: min(82vh, 880px);
+      overflow: auto;
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .modal-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+    }
+
+    .modal-subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .close {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field:last-child {
+      border-bottom: 0;
+    }
+
+    .field-label {
+      color: var(--muted);
+      font-weight: 730;
+      font-size: 13px;
+    }
+
+    .field-value {
+      white-space: pre-wrap;
+    }
+
+    .hover-preview {
+      position: fixed;
+      z-index: 60;
+      width: min(440px, calc(100vw - 32px));
+      display: none;
+      border: 1px solid rgba(24, 33, 42, 0.18);
+      border-left: 6px solid var(--lane-color, var(--green));
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 12px 13px;
+      pointer-events: none;
+    }
+
+    .hover-preview strong {
+      display: block;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .hover-preview span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .hover-preview em {
+      display: block;
+      margin-top: 8px;
+      color: #26333f;
+      font-size: 12px;
+      font-style: normal;
+    }
+
+    .hover-preview p {
+      margin: 0;
+      color: #33424f;
+      font-size: 13px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        position: static;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 16px;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .search {
+        width: calc(100vw - 32px);
+      }
+
+      .intro,
+      .details-band {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      h1 {
+        font-size: 29px;
+      }
+
+      .timeline-grid {
+        grid-template-columns: 126px minmax(0, 1fr);
+      }
+
+      .lane-label {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      .timeline-canvas {
+        width: 5600px;
+      }
+
+      .event-card {
+        width: 62px;
+      }
+
+      .field {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .source-list {
+        columns: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Sygnał, rytm i język">
+          <rect x="5" y="5" width="54" height="54" rx="8" fill="#18212a"></rect>
+          <path d="M14 42 C20 20, 28 20, 34 42 S48 64, 54 22" fill="none" stroke="#67c2aa" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M14 23 C22 36, 30 36, 38 23 S50 10, 55 31" fill="none" stroke="#f09a76" stroke-width="4" stroke-linecap="round"></path>
+          <circle cx="22" cy="32" r="3" fill="#f5d477"></circle>
+          <circle cx="42" cy="32" r="3" fill="#8bc6e8"></circle>
+        </svg>
+        <div>
+          <span>Ewolucja muzyki i języka</span>
+          <small>oś czasu i dane źródłowe</small>
+        </div>
+      </div>
+      <div class="controls" id="controls">
+        <input class="search" id="search" type="search" placeholder="Szukaj w osi, tabeli i źródłach" aria-label="Szukaj">
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>Alternatywne ścieżki ewolucji muzyki i języka</h1>
+        <p class="lead" id="introText"></p>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="timeline-section" aria-label="Interaktywna oś czasu">
+        <div class="timeline-grid" id="timelineGrid">
+          <div class="lane-labels" id="laneLabels"></div>
+          <div class="timeline-scroll">
+            <div class="timeline-canvas" id="timelineCanvas">
+              <div class="axis-line"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="details-band">
+        <h2>Procesy i mechanizmy</h2>
+        <div class="descriptive-grid" id="descriptiveGrid"></div>
+
+        <h2>Modele ewolucji</h2>
+        <div class="model-grid" id="modelGrid"></div>
+
+        <details open>
+          <summary id="milestoneSummary"></summary>
+          <ol class="source-list" id="milestoneList"></ol>
+        </details>
+
+        <details open>
+          <summary>Tabela artefaktów i regionów genomowych</summary>
+          <div class="table-wrap">
+            <table id="sourceTable"></table>
+          </div>
+        </details>
+
+        <details>
+          <summary id="literatureSummary"></summary>
+          <ol class="source-list" id="literatureList"></ol>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation">
+    <article class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <p class="modal-subtitle" id="modalSubtitle"></p>
+        </div>
+        <button class="close" id="modalClose" type="button" aria-label="Zamknij">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </article>
+  </div>
+
+  <div class="hover-preview" id="hoverPreview"></div>
+
+  <script id="source-data" type="application/json">{"sourceFile": "Alternatywne ścieżki ewolucji muzyki i języka.docx", "intro": "Alternatywne ścieżki ewolucji muzyki i języka, wzbogacone o najnowsze dane genetyczne oraz dowody archeologiczne, z zachowaniem chronologii od wspólnego przodka do neolitu:", "lanes": ["Chronologia scalona", "Modele ewolucji", "Genetyka i anatomia", "Technologie i dźwięk", "Symbolizm i kultura", "Muzyka i instrumenty", "Zachowania współczesne"], "events": [{"id": "P019", "sourceSummary": "Hattori & Tomonaga, 2020, Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)", "sourceLinks": [{"authorYear": "Hattori & Tomonaga, 2020", "title": "Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)", "summary": "Hattori & Tomonaga, 2020, Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)", "url": "https://doi.org/10.1073/pnas.1910318116", "doi": "10.1073/pnas.1910318116", "note": null}], "title": "LCA: podstawy rytmu i naprzemienności", "lane": "Chronologia scalona", "group": "Kamienie milowe", "timeLabel": "ok. 6 mln lat temu (LCA)", "startBP": 6000000, "endBP": 6000000, "text": "ok. 6 mln lat temu (LCA): Istnienie biologicznych podstaw do rytmu i naprzemienności (Hattori & Tomonaga, 2020).", "fields": [{"label": "Źródła", "value": "Hattori & Tomonaga, 2020, Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)"}, {"label": "Opis", "value": "ok. 6 mln lat temu (LCA): Istnienie biologicznych podstaw do rytmu i naprzemienności (Hattori & Tomonaga, 2020)."}]}, {"id": "P020", "sourceSummary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "sourceLinks": [{"authorYear": "Clark & Henneberg, 2017", "title": "Ardipithecus ramidus and the evolution of language and singing", "summary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "url": "https://doi.org/10.1016/j.jchb.2017.03.001", "doi": "10.1016/j.jchb.2017.03.001", "note": null}], "title": "Ar. ramidus: synchronizacja wokalna", "lane": "Chronologia scalona", "group": "Kamienie milowe", "timeLabel": "ok. 4,5 mln lat temu (Ar. ramidus)", "startBP": 4500000, "endBP": 4500000, "text": "ok. 4,5 mln lat temu (Ar. ramidus): Zmiany w krtani i spadek agresji wewnątrzgatunkowej otwierają drogę do synchronizacji wokalnej (Clark & Henneberg, 2017).", "fields": [{"label": "Źródła", "value": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing"}, {"label": "Opis", "value": "ok. 4,5 mln lat temu (Ar. ramidus): Zmiany w krtani i spadek agresji wewnątrzgatunkowej otwierają drogę do synchronizacji wokalnej (Clark & Henneberg, 2017)."}]}, {"id": "P021", "sourceSummary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "sourceLinks": [{"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}], "title": "Ewolucja regionów HAQER", "lane": "Chronologia scalona", "group": "Kamienie milowe", "timeLabel": "ok. 2 mln – 600 tys. lat temu", "startBP": 2000000, "endBP": 600000, "text": "ok. 2 mln – 600 tys. lat temu: Gwałtowna ewolucja regionów HAQER u wspólnego przodka ludzi i neandertalczyków (Casten i in., 2026).", "fields": [{"label": "Źródła", "value": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans"}, {"label": "Opis", "value": "ok. 2 mln – 600 tys. lat temu: Gwałtowna ewolucja regionów HAQER u wspólnego przodka ludzi i neandertalczyków (Casten i in., 2026)."}]}, {"id": "P022", "sourceSummary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Krause et al., 2007, The derived FOXP2 variant of modern humans was shared with Neandertals; Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "sourceLinks": [{"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}, {"authorYear": "Krause et al., 2007", "title": "The derived FOXP2 variant of modern humans was shared with Neandertals", "summary": "Krause et al., 2007, The derived FOXP2 variant of modern humans was shared with Neandertals", "url": "https://doi.org/10.1016/j.cub.2007.10.008", "doi": "10.1016/j.cub.2007.10.008", "note": null}, {"authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}], "title": "Neandertalczycy: FOXP2, HAQER i Divje Babe", "lane": "Chronologia scalona", "group": "Kamienie milowe", "timeLabel": "ok. 500 tys. – 50 tys. lat temu (Neandertalczycy)", "startBP": 500000, "endBP": 50000, "text": "ok. 500 tys. – 50 tys. lat temu (Neandertalczycy): Posiadali gen FOXP2 i prawdopodobnie wysoką sprawność regionów HAQER (Casten i in., 2026; Krause i in., 2007). Kontrowersyjne znalezisko z Divje Babe sugeruje tradycję instrumentalną już u neandertalczyków (Turk i in., 2018).", "fields": [{"label": "Źródła", "value": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Krause et al., 2007, The derived FOXP2 variant of modern humans was shared with Neandertals; Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)"}, {"label": "Opis", "value": "ok. 500 tys. – 50 tys. lat temu (Neandertalczycy): Posiadali gen FOXP2 i prawdopodobnie wysoką sprawność regionów HAQER (Casten i in., 2026; Krause i in., 2007). Kontrowersyjne znalezisko z Divje Babe sugeruje tradycję instrumentalną już u neandertalczyków (Turk i in., 2018)."}]}, {"id": "P023", "sourceSummary": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany; Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "sourceLinks": [{"authorYear": "Conard et al., 2009", "title": "New flutes document the earliest musical tradition in southwestern Germany", "summary": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "url": "https://doi.org/10.1038/nature08169", "doi": "10.1038/nature08169", "note": null}, {"authorYear": "Higham et al., 2012", "title": "Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "summary": "Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "url": "https://doi.org/10.1016/j.jhevol.2012.03.003", "doi": "10.1016/j.jhevol.2012.03.003", "note": null}], "title": "Górny Paleolit: potwierdzone flety", "lane": "Chronologia scalona", "group": "Kamienie milowe", "timeLabel": "ok. 40 tys. – 35 tys. lat temu (Górny Paleolit)", "startBP": 40000, "endBP": 35000, "text": "ok. 40 tys. – 35 tys. lat temu (Górny Paleolit): Eksplozja kulturowa. Potwierdzone flety z kości sępów i ciosów mamuta (Hohle Fels, Geißenklösterle) (Conard i in., 2009; Higham i in., 2012).", "fields": [{"label": "Źródła", "value": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany; Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music"}, {"label": "Opis", "value": "ok. 40 tys. – 35 tys. lat temu (Górny Paleolit): Eksplozja kulturowa. Potwierdzone flety z kości sępów i ciosów mamuta (Hohle Fels, Geißenklösterle) (Conard i in., 2009; Higham i in., 2012)."}]}, {"id": "P024", "sourceSummary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "sourceLinks": [{"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}], "title": "Mezolit/Neolit: stabilizacja regionów HAQER", "lane": "Chronologia scalona", "group": "Kamienie milowe", "timeLabel": "Ostatnie 20 tys. lat (Mezolit/Neolit)", "startBP": 20000, "endBP": 1, "text": "Ostatnie 20 tys. lat (Mezolit/Neolit): Stabilizacja genetyczna regionów HAQER pod wpływem doboru równoważącego (balancing selection). Dobór ten „waży” korzyści z płynności językowej przeciwko fizjologicznym kosztom (tzw. dylemat położniczy – ryzyko komplikacji porodowych przy większych mózgach płodów) (Casten i in., 2026).", "fields": [{"label": "Źródła", "value": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans"}, {"label": "Opis", "value": "Ostatnie 20 tys. lat (Mezolit/Neolit): Stabilizacja genetyczna regionów HAQER pod wpływem doboru równoważącego (balancing selection). Dobór ten „waży” korzyści z płynności językowej przeciwko fizjologicznym kosztom (tzw. dylemat położniczy – ryzyko komplikacji porodowych przy większych mózgach płodów) (Casten i in., 2026)."}]}, {"id": "P004", "sourceSummary": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language; Brakke & Savage-Rumbaugh, 1995, The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)", "sourceLinks": [{"authorYear": "Badihi et al., 2024", "title": "Chimpanzee gestural exchanges share temporal structure with human language", "summary": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language", "url": "https://doi.org/10.1016/j.cub.2024.06.009", "doi": "10.1016/j.cub.2024.06.009", "note": null}, {"authorYear": "Brakke & Savage-Rumbaugh, 1995", "title": "The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)", "summary": "Brakke & Savage-Rumbaugh, 1995, The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)", "url": "https://doi.org/10.1016/0271-5309(95)00001-7", "doi": "10.1016/0271-5309(95)00001-7", "note": null}], "title": "Wspólny przodek: komunikacja afektywna", "lane": "Modele ewolucji", "group": "Model wspólnego pochodzenia", "timeLabel": "Wspólny przodek (LCA, ok. 5–8 mln lat temu)", "startBP": 8000000, "endBP": 5000000, "text": "Wspólny przodek (LCA, ok. 5–8 mln lat temu): Komunikacja opierała się na mimowolnych sygnałach afektywnych (Brakke & Savage-Rumbaugh, 1995). Istniały już jednak fundamenty społeczne, takie jak naprzemienność w interakcjach (turn-taking), widoczna u dzisiejszych szympansów (Badihi i in., 2024).", "fields": [{"label": "Źródła", "value": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language; Brakke & Savage-Rumbaugh, 1995, The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)"}, {"label": "Opis", "value": "Wspólny przodek (LCA, ok. 5–8 mln lat temu): Komunikacja opierała się na mimowolnych sygnałach afektywnych (Brakke & Savage-Rumbaugh, 1995). Istniały już jednak fundamenty społeczne, takie jak naprzemienność w interakcjach (turn-taking), widoczna u dzisiejszych szympansów (Badihi i in., 2024)."}]}, {"id": "P005", "sourceSummary": "Brown, 2017, A joint prosodic origin of language and music; Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "sourceLinks": [{"authorYear": "Brown, 2017", "title": "A joint prosodic origin of language and music", "summary": "Brown, 2017, A joint prosodic origin of language and music", "url": "https://doi.org/10.3389/fpsyg.2017.01894", "doi": "10.3389/fpsyg.2017.01894", "note": null}, {"authorYear": "Clark & Henneberg, 2017", "title": "Ardipithecus ramidus and the evolution of language and singing", "summary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "url": "https://doi.org/10.1016/j.jchb.2017.03.001", "doi": "10.1016/j.jchb.2017.03.001", "note": null}, {"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}], "title": "Ardipithecus: krtań i chór terytorialny", "lane": "Modele ewolucji", "group": "Model wspólnego pochodzenia", "timeLabel": "Etap wczesnego hominina (Ardipithecus, ok. 4,5 mln lat temu)", "startBP": 4500000, "endBP": 4500000, "text": "Etap wczesnego hominina (Ardipithecus, ok. 4,5 mln lat temu): Pionizacja postawy i zmiany w podstawie czaszki (zmniejszenie prognatyzmu, centralne położenie foramen magnum) przesunęły krtań głębiej do szyi (Clark & Henneberg, 2017). Mogło to umożliwić wczesną synchronizację wokalną w grupach, służącą jako „chór terytorialny” (Brown, 2017; Clark i in., 2024).", "fields": [{"label": "Źródła", "value": "Brown, 2017, A joint prosodic origin of language and music; Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication"}, {"label": "Opis", "value": "Etap wczesnego hominina (Ardipithecus, ok. 4,5 mln lat temu): Pionizacja postawy i zmiany w podstawie czaszki (zmniejszenie prognatyzmu, centralne położenie foramen magnum) przesunęły krtań głębiej do szyi (Clark & Henneberg, 2017). Mogło to umożliwić wczesną synchronizację wokalną w grupach, służącą jako „chór terytorialny” (Brown, 2017; Clark i in., 2024)."}]}, {"id": "P011", "sourceSummary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Shipton, 2010, Imitation and shared intentionality in the Acheulean; Montagu, 2004, How old is music?", "sourceLinks": [{"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}, {"authorYear": "Montagu, 2004", "title": "How old is music?", "summary": "Montagu, 2004, How old is music?", "url": "https://www.jstor.org/stable/25163800", "doi": null, "note": "brak DOI w indeksie; stabilny link JSTOR"}], "title": "Australopiteki i wczesne Homo: narzędzia, składnia, perkusja", "lane": "Modele ewolucji", "group": "Model gestu i narzędzi", "timeLabel": "Australopiteki i wczesne Homo (3,3–2 mln lat temu)", "startBP": 3300000, "endBP": 2000000, "text": "Australopiteki i wczesne Homo (3,3–2 mln lat temu): Produkcja narzędzi kamiennych (np. knapping) wymagała sekwencjonowania ruchów, co mogło być fundamentem dla składni (syntax) (Shipton, 2010; Clark i in., 2024). Rytmiczne uderzanie kamieni mogło stanowić pierwszą formę perkusji (Montagu, 2004).", "fields": [{"label": "Źródła", "value": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Shipton, 2010, Imitation and shared intentionality in the Acheulean; Montagu, 2004, How old is music?"}, {"label": "Opis", "value": "Australopiteki i wczesne Homo (3,3–2 mln lat temu): Produkcja narzędzi kamiennych (np. knapping) wymagała sekwencjonowania ruchów, co mogło być fundamentem dla składni (syntax) (Shipton, 2010; Clark i in., 2024). Rytmiczne uderzanie kamieni mogło stanowić pierwszą formę perkusji (Montagu, 2004)."}]}, {"id": "P012", "sourceSummary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Shipton, 2010, Imitation and shared intentionality in the Acheulean", "sourceLinks": [{"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}, {"authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}], "title": "Rozwój obszaru Broca", "lane": "Modele ewolucji", "group": "Model gestu i narzędzi", "timeLabel": "Rozwój obszaru Broca (~1,9 mln lat temu)", "startBP": 1900000, "endBP": 1900000, "text": "Rozwój obszaru Broca (~1,9 mln lat temu): Pojawienie się struktur podobnych do ludzkiego obszaru Broca u wczesnych Homo sugeruje rozwój neurologicznego podłoża dla imitacji i wspólnej intencjonalności (Shipton, 2010). Regiony HAQER odegrały tu rolę w rozwoju neuronów kolczystych średnich (MSNs) w prążkowiu, kluczowych dla uczenia się sekwencji wokalnych (Casten i in., 2026).", "fields": [{"label": "Źródła", "value": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Shipton, 2010, Imitation and shared intentionality in the Acheulean"}, {"label": "Opis", "value": "Rozwój obszaru Broca (~1,9 mln lat temu): Pojawienie się struktur podobnych do ludzkiego obszaru Broca u wczesnych Homo sugeruje rozwój neurologicznego podłoża dla imitacji i wspólnej intencjonalności (Shipton, 2010). Regiony HAQER odegrały tu rolę w rozwoju neuronów kolczystych średnich (MSNs) w prążkowiu, kluczowych dla uczenia się sekwencji wokalnych (Casten i in., 2026)."}]}, {"id": "T02", "sourceSummary": "Christiansen & Kirby, 2003, Language Evolution; Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling; Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing; Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "sourceLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}, {"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}, {"authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}, {"authorYear": "Clark & Henneberg, 2017", "title": "Ardipithecus ramidus and the evolution of language and singing", "summary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "url": "https://doi.org/10.1016/j.jchb.2017.03.001", "doi": "10.1016/j.jchb.2017.03.001", "note": null}, {"authorYear": "Tuniz et al., 2011", "title": "Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "summary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "url": "https://doi.org/10.1111/j.1475-4754.2011.00630.x", "doi": "10.1111/j.1475-4754.2011.00630.x", "note": null}], "title": "Gen FOXP2", "lane": "Genetyka i anatomia", "group": "Artefakty i regiony genomowe", "timeLabel": "Ponad 300 000 BP (wspólny wariant)", "startBP": 300000, "endBP": 300000, "text": "Gen FOXP2 | Homo sapiens, Neandertalczyk | Ponad 300 000 BP (wspólny wariant) | Globalnie (Eurazja, Afryka) | Kontrola motoryczna mowy, krtani i gramatyka | Dowód genetyczny (analiza DNA kopalnego i współczesnego) | Kluczowy fundament dla rozwoju mowy i precyzyjnej kontroli aparatu głosowego; sugeruje obecność biologicznych podstaw języka u wspólnego przodka. | [1-5]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Gen FOXP2"}, {"label": "Gatunek Hominina", "value": "Homo sapiens, Neandertalczyk"}, {"label": "Szacowany Wiek (Lata)", "value": "Ponad 300 000 BP (wspólny wariant)"}, {"label": "Lokalizacja Geograficzna", "value": "Globalnie (Eurazja, Afryka)"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Kontrola motoryczna mowy, krtani i gramatyka"}, {"label": "Rodzaj Dowodu", "value": "Dowód genetyczny (analiza DNA kopalnego i współczesnego)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Kluczowy fundament dla rozwoju mowy i precyzyjnej kontroli aparatu głosowego; sugeruje obecność biologicznych podstaw języka u wspólnego przodka."}, {"label": "Źródła", "value": "Christiansen & Kirby, 2003, Language Evolution; Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling; Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing; Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'"}]}, {"id": "T03", "sourceSummary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "sourceLinks": [{"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}, {"authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}], "title": "Regiony HAQERs (Human Ancestor Quickly Evolved Regions)", "lane": "Genetyka i anatomia", "group": "Artefakty i regiony genomowe", "timeLabel": "600 000 – 6 000 000 BP (ewolucja ciągła)", "startBP": 6000000, "endBP": 600000, "text": "Regiony HAQERs (Human Ancestor Quickly Evolved Regions) | Anatomicznie Nowoczesny Człowiek (AMH), przodkowie hominidów | 600 000 – 6 000 000 BP (ewolucja ciągła) | Globalnie | Zdolność do mowy, sieci regulacyjne FOXP2, procesy poznawcze | Dowód genetyczny (analiza regulacyjna genomu) | Innowacje regulacyjne wzmocniły sieci neuronalne wspierające rozwój unikalnych ludzkich cech poznawczych i mowy. | [2, 3]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Regiony HAQERs (Human Ancestor Quickly Evolved Regions)"}, {"label": "Gatunek Hominina", "value": "Anatomicznie Nowoczesny Człowiek (AMH), przodkowie hominidów"}, {"label": "Szacowany Wiek (Lata)", "value": "600 000 – 6 000 000 BP (ewolucja ciągła)"}, {"label": "Lokalizacja Geograficzna", "value": "Globalnie"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Zdolność do mowy, sieci regulacyjne FOXP2, procesy poznawcze"}, {"label": "Rodzaj Dowodu", "value": "Dowód genetyczny (analiza regulacyjna genomu)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Innowacje regulacyjne wzmocniły sieci neuronalne wspierające rozwój unikalnych ludzkich cech poznawczych i mowy."}, {"label": "Źródła", "value": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling"}]}, {"id": "T04", "sourceSummary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "sourceLinks": [{"authorYear": "Clark & Henneberg, 2017", "title": "Ardipithecus ramidus and the evolution of language and singing", "summary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "url": "https://doi.org/10.1016/j.jchb.2017.03.001", "doi": "10.1016/j.jchb.2017.03.001", "note": null}], "title": "Morfologia krtani i podstawy czaszki", "lane": "Genetyka i anatomia", "group": "Artefakty i regiony genomowe", "timeLabel": "4 400 000 BP", "startBP": 4400000, "endBP": 4400000, "text": "Morfologia krtani i podstawy czaszki | Ardipithecus ramidus | 4 400 000 BP | Etiopia | Wczesna modulacja wokalna, samoudomowienie | Dowód anatomiczny (skamieniałości) | Zmiany strukturalne sprzyjające redukcji agresji i zwiększeniu zdolności wokalnych przed znacznym powiększeniem mózgu. | [4]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Morfologia krtani i podstawy czaszki"}, {"label": "Gatunek Hominina", "value": "Ardipithecus ramidus"}, {"label": "Szacowany Wiek (Lata)", "value": "4 400 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Etiopia"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Wczesna modulacja wokalna, samoudomowienie"}, {"label": "Rodzaj Dowodu", "value": "Dowód anatomiczny (skamieniałości)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Zmiany strukturalne sprzyjające redukcji agresji i zwiększeniu zdolności wokalnych przed znacznym powiększeniem mózgu."}, {"label": "Źródła", "value": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing"}]}, {"id": "T05", "sourceSummary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "sourceLinks": [{"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}], "title": "Kupule i litofony", "lane": "Technologie i dźwięk", "group": "Artefakty i regiony genomowe", "timeLabel": "2 000 000 – 3 000 000 BP", "startBP": 3000000, "endBP": 2000000, "text": "Kupule i litofony | Australopitek / Homo erectus | 2 000 000 – 3 000 000 BP | Indie (Daraki-Chattan), RPA | Rytm, perkusyjna produkcja dźwięku | Dowód archeologiczny (litofony) | Początki rytmicznego współdziałania; dźwięk jako narzędzie spajania grupy i obrony przed drapieżnikami. | [6]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Kupule i litofony"}, {"label": "Gatunek Hominina", "value": "Australopitek / Homo erectus"}, {"label": "Szacowany Wiek (Lata)", "value": "2 000 000 – 3 000 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Indie (Daraki-Chattan), RPA"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Rytm, perkusyjna produkcja dźwięku"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (litofony)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Początki rytmicznego współdziałania; dźwięk jako narzędzie spajania grupy i obrony przed drapieżnikami."}, {"label": "Źródła", "value": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication"}]}, {"id": "T06", "sourceSummary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "sourceLinks": [{"authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}], "title": "Region Broca (trzeci dolny zakręt czołowy)", "lane": "Genetyka i anatomia", "group": "Artefakty i regiony genomowe", "timeLabel": "ok. 1 900 000 BP", "startBP": 1900000, "endBP": 1900000, "text": "Region Broca (trzeci dolny zakręt czołowy) | Wczesny Homo (np. KNM-ER 1470) | ok. 1 900 000 BP | Afryka Wschodnia (Koobi Fora) | Naśladownictwo, kontrola manualna, potencjał językowy | Paleoneurologia (odlewy endokraniale) | Wyłonienie się architektury neuronowej niezbędnej do społecznej transmisji wiedzy i późniejszej produkcji mowy. | [7]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Region Broca (trzeci dolny zakręt czołowy)"}, {"label": "Gatunek Hominina", "value": "Wczesny Homo (np. KNM-ER 1470)"}, {"label": "Szacowany Wiek (Lata)", "value": "ok. 1 900 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Afryka Wschodnia (Koobi Fora)"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Naśladownictwo, kontrola manualna, potencjał językowy"}, {"label": "Rodzaj Dowodu", "value": "Paleoneurologia (odlewy endokraniale)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Wyłonienie się architektury neuronowej niezbędnej do społecznej transmisji wiedzy i późniejszej produkcji mowy."}, {"label": "Źródła", "value": "Shipton, 2010, Imitation and shared intentionality in the Acheulean"}]}, {"id": "T07", "sourceSummary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "sourceLinks": [{"authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}], "title": "Aczelskie narzędzia dwustronne (pięściaki)", "lane": "Technologie i dźwięk", "group": "Artefakty i regiony genomowe", "timeLabel": "1 700 000 – 250 000 BP", "startBP": 1700000, "endBP": 250000, "text": "Aczelskie narzędzia dwustronne (pięściaki) | Homo erectus / Homo heidelbergensis | 1 700 000 – 250 000 BP | Afryka, Europa, Indie | Wspólna intencjonalność, zaawansowane naśladownictwo | Dowód technologiczny (łańcuch operacyjny) | Wymagały wieloetapowego planowania, co wskazuje na zaawansowaną ewolucję procesów poznawczych przed pojawieniem się AMH. | [7]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Aczelskie narzędzia dwustronne (pięściaki)"}, {"label": "Gatunek Hominina", "value": "Homo erectus / Homo heidelbergensis"}, {"label": "Szacowany Wiek (Lata)", "value": "1 700 000 – 250 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Afryka, Europa, Indie"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Wspólna intencjonalność, zaawansowane naśladownictwo"}, {"label": "Rodzaj Dowodu", "value": "Dowód technologiczny (łańcuch operacyjny)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Wymagały wieloetapowego planowania, co wskazuje na zaawansowaną ewolucję procesów poznawczych przed pojawieniem się AMH."}, {"label": "Źródła", "value": "Shipton, 2010, Imitation and shared intentionality in the Acheulean"}]}, {"id": "T10", "sourceSummary": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language; Gonseth et al., 2017, Some dynamics of back-and-forth gestures in chimpanzees", "sourceLinks": [{"authorYear": "Badihi et al., 2024", "title": "Chimpanzee gestural exchanges share temporal structure with human language", "summary": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language", "url": "https://doi.org/10.1016/j.cub.2024.06.009", "doi": "10.1016/j.cub.2024.06.009", "note": null}, {"authorYear": "Gonseth et al., 2017", "title": "Some dynamics of back-and-forth gestures in chimpanzees", "summary": "Gonseth et al., 2017, Some dynamics of back-and-forth gestures in chimpanzees", "url": "https://doi.org/10.1098/rsbl.2017.0398", "doi": "10.1098/rsbl.2017.0398", "note": null}], "title": "Wymiana gestów i deiksa", "lane": "Zachowania współczesne", "group": "Artefakty i regiony genomowe", "timeLabel": "Współczesne (mechanizm ancestralny)", "startBP": 1, "endBP": 1, "text": "Wymiana gestów i deiksa | Szympansy (Pan troglodytes) | Współczesne (mechanizm ancestralny) | Afryka Wschodnia, Japonia | Struktura konwersacji, referencja przestrzenna | Obserwacja behawioralna i badania eksperymentalne | Wspólna struktura czasowa i dostosowanie sygnałów sugerują ewolucyjne korzenie ludzkiej komunikacji i słów deiktycznych. | [9, 10]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Wymiana gestów i deiksa"}, {"label": "Gatunek Hominina", "value": "Szympansy (Pan troglodytes)"}, {"label": "Szacowany Wiek (Lata)", "value": "Współczesne (mechanizm ancestralny)"}, {"label": "Lokalizacja Geograficzna", "value": "Afryka Wschodnia, Japonia"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Struktura konwersacji, referencja przestrzenna"}, {"label": "Rodzaj Dowodu", "value": "Obserwacja behawioralna i badania eksperymentalne"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Wspólna struktura czasowa i dostosowanie sygnałów sugerują ewolucyjne korzenie ludzkiej komunikacji i słów deiktycznych."}, {"label": "Źródła", "value": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language; Gonseth et al., 2017, Some dynamics of back-and-forth gestures in chimpanzees"}]}, {"id": "T11", "sourceSummary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "sourceLinks": [{"authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}], "title": "Fragmenty pigmentów (ochra)", "lane": "Symbolizm i kultura", "group": "Artefakty i regiony genomowe", "timeLabel": "260 000 – 400 000 BP", "startBP": 400000, "endBP": 260000, "text": "Fragmenty pigmentów (ochra) | Archaiczny Homo sapiens | 260 000 – 400 000 BP | Twin Rivers, Zambia | Symbolizm i prawdopodobnie język | Dowód archeologiczny (pigmenty) | Wczesne dowody na zachowania symboliczne poprzedzające pojawienie się Anatomicznie Nowoczesnego Człowieka (AMH). | [11]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Fragmenty pigmentów (ochra)"}, {"label": "Gatunek Hominina", "value": "Archaiczny Homo sapiens"}, {"label": "Szacowany Wiek (Lata)", "value": "260 000 – 400 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Twin Rivers, Zambia"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Symbolizm i prawdopodobnie język"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (pigmenty)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Wczesne dowody na zachowania symboliczne poprzedzające pojawienie się Anatomicznie Nowoczesnego Człowieka (AMH)."}, {"label": "Źródła", "value": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music"}]}, {"id": "T12", "sourceSummary": "Christiansen & Kirby, 2003, Language Evolution; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "sourceLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}, {"authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}], "title": "Figurka z Berekhat Ram", "lane": "Symbolizm i kultura", "group": "Artefakty i regiony genomowe", "timeLabel": "230 000 – 233 000 BP", "startBP": 233000, "endBP": 230000, "text": "Figurka z Berekhat Ram | Homo erectus lub nieokreślony hominid | 230 000 – 233 000 BP | Izrael, Syria | Symbolizm, sztuka figuratywna | Dowód archeologiczny (nacięty tuf bazaltowy) | Potencjalnie najstarszy przykład intencjonalnego odwzorowania ludzkiej formy i myślenia symbolicznego. | [1, 11]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Figurka z Berekhat Ram"}, {"label": "Gatunek Hominina", "value": "Homo erectus lub nieokreślony hominid"}, {"label": "Szacowany Wiek (Lata)", "value": "230 000 – 233 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Izrael, Syria"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Symbolizm, sztuka figuratywna"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (nacięty tuf bazaltowy)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Potencjalnie najstarszy przykład intencjonalnego odwzorowania ludzkiej formy i myślenia symbolicznego."}, {"label": "Źródła", "value": "Christiansen & Kirby, 2003, Language Evolution; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music"}]}, {"id": "T13", "sourceSummary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "sourceLinks": [{"authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}], "title": "Pazury orła bielika (biżuteria)", "lane": "Symbolizm i kultura", "group": "Artefakty i regiony genomowe", "timeLabel": "ok. 130 000 BP", "startBP": 130000, "endBP": 130000, "text": "Pazury orła bielika (biżuteria) | Neandertalczyk | ok. 130 000 BP | Krapina, Chorwacja | Symbolizm, ozdabianie ciała | Dowód archeologiczny (zmodyfikowane szczątki) | Jeden z najwcześniejszych dowodów na zachowania symboliczne i estetyczne u neandertalczyków. | [12]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Pazury orła bielika (biżuteria)"}, {"label": "Gatunek Hominina", "value": "Neandertalczyk"}, {"label": "Szacowany Wiek (Lata)", "value": "ok. 130 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Krapina, Chorwacja"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Symbolizm, ozdabianie ciała"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (zmodyfikowane szczątki)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Jeden z najwcześniejszych dowodów na zachowania symboliczne i estetyczne u neandertalczyków."}, {"label": "Źródła", "value": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)"}]}, {"id": "T14", "sourceSummary": "Christiansen & Kirby, 2003, Language Evolution; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "sourceLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}, {"authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}, {"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}], "title": "Grawerowana ochra i narzędzia kostne z Blombos", "lane": "Symbolizm i kultura", "group": "Artefakty i regiony genomowe", "timeLabel": "70 000 – 77 000 BP", "startBP": 77000, "endBP": 70000, "text": "Grawerowana ochra i narzędzia kostne z Blombos | Anatomicznie Nowoczesny Człowiek (AMH) | 70 000 – 77 000 BP | RPA | Symbolizm, abstrakcyjne myślenie, komunikacja | Dowód archeologiczny (ryty geometryczne) | Potwierdza użycie ustalonego kodu symbolicznego i nowoczesną zdolność do przekazywania tradycji technicznych. | [1, 3, 6, 11]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Grawerowana ochra i narzędzia kostne z Blombos"}, {"label": "Gatunek Hominina", "value": "Anatomicznie Nowoczesny Człowiek (AMH)"}, {"label": "Szacowany Wiek (Lata)", "value": "70 000 – 77 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "RPA"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Symbolizm, abstrakcyjne myślenie, komunikacja"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (ryty geometryczne)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Potwierdza użycie ustalonego kodu symbolicznego i nowoczesną zdolność do przekazywania tradycji technicznych."}, {"label": "Źródła", "value": "Christiansen & Kirby, 2003, Language Evolution; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music"}]}, {"id": "T15", "sourceSummary": "Christiansen & Kirby, 2003, Language Evolution; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "sourceLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}, {"authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}], "title": "Kość gnykowa (Hyoid) z Kebara", "lane": "Genetyka i anatomia", "group": "Artefakty i regiony genomowe", "timeLabel": "60 000 BP", "startBP": 60000, "endBP": 60000, "text": "Kość gnykowa (Hyoid) z Kebara | Neandertalczyk | 60 000 BP | Izrael | Zdolność do fonacji i mowy członowanej | Dowód paleontologiczny (morfologia szkieletu) | Anatomia traktu głosowego zbliżona do ludzkiej sugeruje biologiczną zdolność do produkcji dźwięków mowy. | [1, 11]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Kość gnykowa (Hyoid) z Kebara"}, {"label": "Gatunek Hominina", "value": "Neandertalczyk"}, {"label": "Szacowany Wiek (Lata)", "value": "60 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Izrael"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Zdolność do fonacji i mowy członowanej"}, {"label": "Rodzaj Dowodu", "value": "Dowód paleontologiczny (morfologia szkieletu)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Anatomia traktu głosowego zbliżona do ludzkiej sugeruje biologiczną zdolność do produkcji dźwięków mowy."}, {"label": "Źródła", "value": "Christiansen & Kirby, 2003, Language Evolution; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music"}]}, {"id": "T16", "sourceSummary": "Christiansen & Kirby, 2003, Language Evolution", "sourceLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}], "title": "Pochówki z ochrą (np. Lake Mungo)", "lane": "Symbolizm i kultura", "group": "Artefakty i regiony genomowe", "timeLabel": "43 000 – 62 000 BP", "startBP": 62000, "endBP": 43000, "text": "Pochówki z ochrą (np. Lake Mungo) | Anatomicznie Nowoczesny Człowiek (AMH) | 43 000 – 62 000 BP | Australia | Rytuał i samoświadomość | Dowód archeologiczny (pochówek) | Dowód na rytualizację i zdolność do myślenia o rzeczach nieobecnych, co wymaga rozwiniętego języka symbolicznego. | [1]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Pochówki z ochrą (np. Lake Mungo)"}, {"label": "Gatunek Hominina", "value": "Anatomicznie Nowoczesny Człowiek (AMH)"}, {"label": "Szacowany Wiek (Lata)", "value": "43 000 – 62 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Australia"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Rytuał i samoświadomość"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (pochówek)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Dowód na rytualizację i zdolność do myślenia o rzeczach nieobecnych, co wymaga rozwiniętego języka symbolicznego."}, {"label": "Źródła", "value": "Christiansen & Kirby, 2003, Language Evolution"}]}, {"id": "T17", "sourceSummary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia); Diedrich, 2015, 'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens; Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone", "sourceLinks": [{"authorYear": "Tuniz et al., 2011", "title": "Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "summary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "url": "https://doi.org/10.1111/j.1475-4754.2011.00630.x", "doi": "10.1111/j.1475-4754.2011.00630.x", "note": null}, {"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}, {"authorYear": "Diedrich, 2015", "title": "'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens", "summary": "Diedrich, 2015, 'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens", "url": "https://doi.org/10.1098/rsos.140022", "doi": "10.1098/rsos.140022", "note": null}, {"authorYear": "Morley, 2006", "title": "Mousterian musicianship? The case of the Divje Babe I bone", "summary": "Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone", "url": "https://doi.org/10.1111/j.1468-0092.2006.00264.x", "doi": "10.1111/j.1468-0092.2006.00264.x", "note": null}], "title": "Instrument z Divje Babe I (kość niedźwiedzia)", "lane": "Muzyka i instrumenty", "group": "Artefakty i regiony genomowe", "timeLabel": "43 000 – 60 000 BP", "startBP": 60000, "endBP": 43000, "text": "Instrument z Divje Babe I (kość niedźwiedzia) | Neandertalczyk (dawniej), obecnie hiena jaskiniowa | 43 000 – 60 000 BP | Słowenia | Muzyka (sporne) | Dowód tafonomiczny (ślady zębów) lub artefakt | Status instrumentu jest sporny; nowsze analizy sugerują, że otwory są wynikiem żerowania drapieżników, a nie celowej produkcji. | [5, 6, 12-14]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Instrument z Divje Babe I (kość niedźwiedzia)"}, {"label": "Gatunek Hominina", "value": "Neandertalczyk (dawniej), obecnie hiena jaskiniowa"}, {"label": "Szacowany Wiek (Lata)", "value": "43 000 – 60 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Słowenia"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Muzyka (sporne)"}, {"label": "Rodzaj Dowodu", "value": "Dowód tafonomiczny (ślady zębów) lub artefakt"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Status instrumentu jest sporny; nowsze analizy sugerują, że otwory są wynikiem żerowania drapieżników, a nie celowej produkcji."}, {"label": "Źródła", "value": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia); Diedrich, 2015, 'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens; Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone"}]}, {"id": "T18", "sourceSummary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "sourceLinks": [{"authorYear": "Tuniz et al., 2011", "title": "Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "summary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "url": "https://doi.org/10.1111/j.1475-4754.2011.00630.x", "doi": "10.1111/j.1475-4754.2011.00630.x", "note": null}, {"authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}], "title": "Narzędzia kostne (gładziki, polerki)", "lane": "Technologie i dźwięk", "group": "Artefakty i regiony genomowe", "timeLabel": "ok. 50 000 BP", "startBP": 50000, "endBP": 50000, "text": "Narzędzia kostne (gładziki, polerki) | Neandertalczyk | ok. 50 000 BP | Francja (Abri Peyrony, Pech de l’Azé) | Specjalistyczna obróbka surowców | Dowód archeologiczny (narzędzia kostne) | Dowód na niezależne innowacje technologiczne neandertalczyków przed kontaktem z AMH. | [5, 12]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Narzędzia kostne (gładziki, polerki)"}, {"label": "Gatunek Hominina", "value": "Neandertalczyk"}, {"label": "Szacowany Wiek (Lata)", "value": "ok. 50 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Francja (Abri Peyrony, Pech de l’Azé)"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Specjalistyczna obróbka surowców"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (narzędzia kostne)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Dowód na niezależne innowacje technologiczne neandertalczyków przed kontaktem z AMH."}, {"label": "Źródła", "value": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)"}]}, {"id": "T19", "sourceSummary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone; Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music; Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "sourceLinks": [{"authorYear": "Tuniz et al., 2011", "title": "Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "summary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "url": "https://doi.org/10.1111/j.1475-4754.2011.00630.x", "doi": "10.1111/j.1475-4754.2011.00630.x", "note": null}, {"authorYear": "Morley, 2006", "title": "Mousterian musicianship? The case of the Divje Babe I bone", "summary": "Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone", "url": "https://doi.org/10.1111/j.1468-0092.2006.00264.x", "doi": "10.1111/j.1468-0092.2006.00264.x", "note": null}, {"authorYear": "Higham et al., 2012", "title": "Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "summary": "Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "url": "https://doi.org/10.1016/j.jhevol.2012.03.003", "doi": "10.1016/j.jhevol.2012.03.003", "note": null}, {"authorYear": "Conard et al., 2009", "title": "New flutes document the earliest musical tradition in southwestern Germany", "summary": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "url": "https://doi.org/10.1038/nature08169", "doi": "10.1038/nature08169", "note": null}], "title": "Flety z jaskiń Jury Szwabskiej", "lane": "Muzyka i instrumenty", "group": "Artefakty i regiony genomowe", "timeLabel": "35 000 – 42 500 BP", "startBP": 42500, "endBP": 35000, "text": "Flety z jaskiń Jury Szwabskiej | Anatomicznie Nowoczesny Człowiek (AMH) | 35 000 – 42 500 BP | Niemcy (Hohle Fels, Geißenklösterle, Vogelherd) | Złożona muzykalność i komunikacja symboliczna | Dowód archeologiczny (flety z kości i ciosu mamuta) | Najstarsza potwierdzona tradycja muzyczna; wspierała sieci społeczne i ułatwiała ekspansję demograficzną AMH. | [5, 14-16]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Flety z jaskiń Jury Szwabskiej"}, {"label": "Gatunek Hominina", "value": "Anatomicznie Nowoczesny Człowiek (AMH)"}, {"label": "Szacowany Wiek (Lata)", "value": "35 000 – 42 500 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Niemcy (Hohle Fels, Geißenklösterle, Vogelherd)"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Złożona muzykalność i komunikacja symboliczna"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (flety z kości i ciosu mamuta)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Najstarsza potwierdzona tradycja muzyczna; wspierała sieci społeczne i ułatwiała ekspansję demograficzną AMH."}, {"label": "Źródła", "value": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone; Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music; Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany"}]}, {"id": "T20", "sourceSummary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "sourceLinks": [{"authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}], "title": "Grawerowana skała", "lane": "Symbolizm i kultura", "group": "Artefakty i regiony genomowe", "timeLabel": "ok. 39 000 BP", "startBP": 39000, "endBP": 39000, "text": "Grawerowana skała | Neandertalczyk | ok. 39 000 BP | Jaskinia Gorhama, Gibraltar | Abstrakcyjna ekspresja graficzna | Ryt skalny | Wskazuje na zdolność neandertalczyków do tworzenia trwałych oznaczeń o charakterze symbolicznym. | [12]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Grawerowana skała"}, {"label": "Gatunek Hominina", "value": "Neandertalczyk"}, {"label": "Szacowany Wiek (Lata)", "value": "ok. 39 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Jaskinia Gorhama, Gibraltar"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Abstrakcyjna ekspresja graficzna"}, {"label": "Rodzaj Dowodu", "value": "Ryt skalny"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Wskazuje na zdolność neandertalczyków do tworzenia trwałych oznaczeń o charakterze symbolicznym."}, {"label": "Źródła", "value": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)"}]}, {"id": "T21", "sourceSummary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "sourceLinks": [{"authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}], "title": "Ozdoby osobiste i biżuteria", "lane": "Symbolizm i kultura", "group": "Artefakty i regiony genomowe", "timeLabel": "37 000 – 40 000 BP", "startBP": 40000, "endBP": 37000, "text": "Ozdoby osobiste i biżuteria | Neandertalczyk (Kultura szatelperońska) | 37 000 – 40 000 BP | Grotte du Renne, Francja | Symbolizm, tożsamość społeczna | Dowód archeologiczny (perforowane zęby i muszle) | Autonomiczny rozwój zachowań symbolicznych u neandertalczyków niezależny od wpływu AMH. | [11]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Ozdoby osobiste i biżuteria"}, {"label": "Gatunek Hominina", "value": "Neandertalczyk (Kultura szatelperońska)"}, {"label": "Szacowany Wiek (Lata)", "value": "37 000 – 40 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Grotte du Renne, Francja"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Symbolizm, tożsamość społeczna"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (perforowane zęby i muszle)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Autonomiczny rozwój zachowań symbolicznych u neandertalczyków niezależny od wpływu AMH."}, {"label": "Źródła", "value": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music"}]}, {"id": "T22", "sourceSummary": "Christiansen & Kirby, 2003, Language Evolution; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling; Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music; Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "sourceLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}, {"authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}, {"authorYear": "Tuniz et al., 2011", "title": "Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "summary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "url": "https://doi.org/10.1111/j.1475-4754.2011.00630.x", "doi": "10.1111/j.1475-4754.2011.00630.x", "note": null}, {"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}, {"authorYear": "Conard et al., 2009", "title": "New flutes document the earliest musical tradition in southwestern Germany", "summary": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "url": "https://doi.org/10.1038/nature08169", "doi": "10.1038/nature08169", "note": null}], "title": "Instrumenty z Isturitz", "lane": "Muzyka i instrumenty", "group": "Artefakty i regiony genomowe", "timeLabel": "30 000 – 45 000 BP", "startBP": 45000, "endBP": 30000, "text": "Instrumenty z Isturitz | Anatomicznie Nowoczesny Człowiek (AMH) | 30 000 – 45 000 BP | Francja | Tradycje muzyczne, integracja społeczna | Dowód archeologiczny (flety z kości ptasich) | Ugruntowana rola muzyki w strukturach społecznych górnego paleolitu; dowód na ciągłość tradycji instrumentalnej. | [1, 3, 5, 6, 11, 16]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Instrumenty z Isturitz"}, {"label": "Gatunek Hominina", "value": "Anatomicznie Nowoczesny Człowiek (AMH)"}, {"label": "Szacowany Wiek (Lata)", "value": "30 000 – 45 000 BP"}, {"label": "Lokalizacja Geograficzna", "value": "Francja"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Tradycje muzyczne, integracja społeczna"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (flety z kości ptasich)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Ugruntowana rola muzyki w strukturach społecznych górnego paleolitu; dowód na ciągłość tradycji instrumentalnej."}, {"label": "Źródła", "value": "Christiansen & Kirby, 2003, Language Evolution; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling; Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'; Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music; Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany"}]}, {"id": "T24", "sourceSummary": "King & Santiago, 2011, Soundscapes of the Everyday in Ancient Oaxaca, Mexico", "sourceLinks": [{"authorYear": "King & Santiago, 2011", "title": "Soundscapes of the Everyday in Ancient Oaxaca, Mexico", "summary": "King & Santiago, 2011, Soundscapes of the Everyday in Ancient Oaxaca, Mexico", "url": "https://doi.org/10.1007/s11759-011-9171-y", "doi": "10.1007/s11759-011-9171-y", "note": null}], "title": "Ceramika i instrumenty gliniane z Oaxaca", "lane": "Muzyka i instrumenty", "group": "Artefakty i regiony genomowe", "timeLabel": "800 – 1000 BP (975 – 1220 AD)", "startBP": 1000, "endBP": 800, "text": "Ceramika i instrumenty gliniane z Oaxaca | Anatomicznie Nowoczesny Człowiek | 800 – 1000 BP (975 – 1220 AD) | Meksyk | Dźwiękowy krajobraz rytualny, komunikacja | Dowód archeologiczny (ceramika, dzwonki, gwizdki) | Wykorzystanie dźwięku do rytuałów i sygnałów dalekosiężnych łączących wspólnoty. | [17]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Ceramika i instrumenty gliniane z Oaxaca"}, {"label": "Gatunek Hominina", "value": "Anatomicznie Nowoczesny Człowiek"}, {"label": "Szacowany Wiek (Lata)", "value": "800 – 1000 BP (975 – 1220 AD)"}, {"label": "Lokalizacja Geograficzna", "value": "Meksyk"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Dźwiękowy krajobraz rytualny, komunikacja"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (ceramika, dzwonki, gwizdki)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Wykorzystanie dźwięku do rytuałów i sygnałów dalekosiężnych łączących wspólnoty."}, {"label": "Źródła", "value": "King & Santiago, 2011, Soundscapes of the Everyday in Ancient Oaxaca, Mexico"}]}], "descriptiveItems": [{"id": "P006", "sourceSummary": "Brown, 2017, A joint prosodic origin of language and music", "sourceLinks": [{"authorYear": "Brown, 2017", "title": "A joint prosodic origin of language and music", "summary": "Brown, 2017, A joint prosodic origin of language and music", "url": "https://doi.org/10.3389/fpsyg.2017.01894", "doi": "10.3389/fpsyg.2017.01894", "note": null}], "title": "Bifurkacja systemu na język i muzykę", "lane": "Modele ewolucji", "group": "Model wspólnego pochodzenia", "timeLabel": "Rozdzielenie funkcji komunikacyjnych", "startBP": null, "endBP": null, "text": "Bifurkacja (Rozwidlenie): System rozdzielił się na język (zorientowany na przekaz referencyjny, wykorzystujący kombinatorykę fonemów) oraz muzykę (skupioną na integracji czasowej i tonacji) (Brown, 2017).", "fields": [{"label": "Źródła", "value": "Brown, 2017, A joint prosodic origin of language and music"}, {"label": "Opis", "value": "Bifurkacja (Rozwidlenie): System rozdzielił się na język (zorientowany na przekaz referencyjny, wykorzystujący kombinatorykę fonemów) oraz muzykę (skupioną na integracji czasowej i tonacji) (Brown, 2017)."}]}, {"id": "P007", "sourceSummary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "sourceLinks": [{"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}], "title": "Regulacyjny „Silnik” Języka", "lane": "Modele ewolucji", "group": "Model wspólnego pochodzenia", "timeLabel": "Po rozdzieleniu z linią szympansów", "startBP": null, "endBP": null, "text": "Regulacyjny „Silnik” Języka: Kluczowe dla tego podziału były regiony HAQER (Human Ancestor Quickly Evolved Regions), które ewoluowały gwałtownie po rozdzieleniu z linią szympansów (Casten i in., 2026). Wzmocniły one wiązanie czynników transkrypcyjnych Homeobox i Forkhead (w tym FOXP2), tworząc nowe sieci regulacyjne w mózgu (Casten i in., 2026).", "fields": [{"label": "Źródła", "value": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans"}, {"label": "Opis", "value": "Regulacyjny „Silnik” Języka: Kluczowe dla tego podziału były regiony HAQER (Human Ancestor Quickly Evolved Regions), które ewoluowały gwałtownie po rozdzieleniu z linią szympansów (Casten i in., 2026). Wzmocniły one wiązanie czynników transkrypcyjnych Homeobox i Forkhead (w tym FOXP2), tworząc nowe sieci regulacyjne w mózgu (Casten i in., 2026)."}]}, {"id": "P010", "sourceSummary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Shipton, 2010, Imitation and shared intentionality in the Acheulean", "sourceLinks": [{"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}], "title": "Dwunożność i uwolnienie rąk", "lane": "Modele ewolucji", "group": "Model gestu i narzędzi", "timeLabel": "Początek linii homininów", "startBP": null, "endBP": null, "text": "Dwunożność i uwolnienie rąk (Base of Hominin Clade): Pozwoliło na rozwój precyzyjnego chwytu i skomplikowanej pantomimy (Shipton, 2010; Clark i in., 2024).", "fields": [{"label": "Źródła", "value": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Shipton, 2010, Imitation and shared intentionality in the Acheulean"}, {"label": "Opis", "value": "Dwunożność i uwolnienie rąk (Base of Hominin Clade): Pozwoliło na rozwój precyzyjnego chwytu i skomplikowanej pantomimy (Shipton, 2010; Clark i in., 2024)."}]}, {"id": "P015", "sourceSummary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Falk, 2004, Prelinguistic evolution in early hominins: Whence motherese?", "sourceLinks": [{"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"authorYear": "Falk, 2004", "title": "Prelinguistic evolution in early hominins: Whence motherese?", "summary": "Falk, 2004, Prelinguistic evolution in early hominins: Whence motherese?", "url": "https://doi.org/10.1017/S0140525X04000111", "doi": "10.1017/S0140525X04000111", "note": null}], "title": "Vocal Grooming i „Motherese”", "lane": "Modele ewolucji", "group": "Model wokalnej pielęgnacji", "timeLabel": "Proces społeczno-wokalny", "startBP": null, "endBP": null, "text": "Vocal Grooming i „Motherese”: Wydłużone dzieciństwo i bezbronność niemowląt wymusiły na matkach używanie kojącego, melodyjnego głosu (IDS – Infant Directed Speech), by utrzymywać kontakt bez dotyku (Falk, 2004; Clark i in., 2024).", "fields": [{"label": "Źródła", "value": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication; Falk, 2004, Prelinguistic evolution in early hominins: Whence motherese?"}, {"label": "Opis", "value": "Vocal Grooming i „Motherese”: Wydłużone dzieciństwo i bezbronność niemowląt wymusiły na matkach używanie kojącego, melodyjnego głosu (IDS – Infant Directed Speech), by utrzymywać kontakt bez dotyku (Falk, 2004; Clark i in., 2024)."}]}, {"id": "P016", "sourceSummary": "Knight & Lewis, 2017, Wild voices: Mimicry, reversal, metaphor, and the emergence of language; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "sourceLinks": [{"authorYear": "Knight & Lewis, 2017", "title": "Wild voices: Mimicry, reversal, metaphor, and the emergence of language", "summary": "Knight & Lewis, 2017, Wild voices: Mimicry, reversal, metaphor, and the emergence of language", "url": "https://doi.org/10.1086/692905", "doi": "10.1086/692905", "note": null}, {"authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}], "title": "Chóralne śpiewanie obronne", "lane": "Modele ewolucji", "group": "Model wokalnej pielęgnacji", "timeLabel": "Proces społeczno-wokalny", "startBP": null, "endBP": null, "text": "Chóralne śpiewanie obronne: Wspólne wokalizacje mogły odstraszać drapieżniki na otwartych przestrzeniach poprzez symulowanie większej liczebności grupy (Knight & Lewis, 2017; Podlipniak, 2025).", "fields": [{"label": "Źródła", "value": "Knight & Lewis, 2017, Wild voices: Mimicry, reversal, metaphor, and the emergence of language; Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling"}, {"label": "Opis", "value": "Chóralne śpiewanie obronne: Wspólne wokalizacje mogły odstraszać drapieżniki na otwartych przestrzeniach poprzez symulowanie większej liczebności grupy (Knight & Lewis, 2017; Podlipniak, 2025)."}]}, {"id": "P017", "sourceSummary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "sourceLinks": [{"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}], "title": "Konwergencja genetyczna", "lane": "Modele ewolucji", "group": "Model wokalnej pielęgnacji", "timeLabel": "Mechanizm ewolucyjny", "startBP": null, "endBP": null, "text": "Konwergencja genetyczna: Regiony podobne do HAQER ewoluowały niezależnie u innych ssaków uczących się wokalnie (np. nietoperzy), co sugeruje, że są one uniwersalnym biologicznym rozwiązaniem dla złożonej komunikacji społecznej (Casten i in., 2026).", "fields": [{"label": "Źródła", "value": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans"}, {"label": "Opis", "value": "Konwergencja genetyczna: Regiony podobne do HAQER ewoluowały niezależnie u innych ssaków uczących się wokalnie (np. nietoperzy), co sugeruje, że są one uniwersalnym biologicznym rozwiązaniem dla złożonej komunikacji społecznej (Casten i in., 2026)."}]}, {"id": "T08", "sourceSummary": "Qirko, 2024, Pace setting as an adaptive precursor of rhythmic musicality", "sourceLinks": [{"authorYear": "Qirko, 2024", "title": "Pace setting as an adaptive precursor of rhythmic musicality", "summary": "Qirko, 2024, Pace setting as an adaptive precursor of rhythmic musicality", "url": "https://doi.org/10.1111/nyas.15120", "doi": "10.1111/nyas.15120", "note": null}], "title": "Utrzymywanie tempa (Pace setting)", "lane": "Technologie i dźwięk", "group": "Artefakty i regiony genomowe", "timeLabel": "Od pojawienia się Homo erectus", "startBP": null, "endBP": null, "text": "Utrzymywanie tempa (Pace setting) | Homo erectus / Homo sapiens | Od pojawienia się Homo erectus | Globalnie | Rytmiczna muzykalność | Analiza ewolucyjna i biomechaniczna | Adaptacja do długodystansowego poruszania się jako prekursora rozwoju percepcji i produkcji rytmu w muzyce. | [8]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Utrzymywanie tempa (Pace setting)"}, {"label": "Gatunek Hominina", "value": "Homo erectus / Homo sapiens"}, {"label": "Szacowany Wiek (Lata)", "value": "Od pojawienia się Homo erectus"}, {"label": "Lokalizacja Geograficzna", "value": "Globalnie"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Rytmiczna muzykalność"}, {"label": "Rodzaj Dowodu", "value": "Analiza ewolucyjna i biomechaniczna"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Adaptacja do długodystansowego poruszania się jako prekursora rozwoju percepcji i produkcji rytmu w muzyce."}, {"label": "Źródła", "value": "Qirko, 2024, Pace setting as an adaptive precursor of rhythmic musicality"}]}, {"id": "T09", "sourceSummary": "Christiansen & Kirby, 2003, Language Evolution", "sourceLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}], "title": "System lustrzany (Mirror Neurons)", "lane": "Genetyka i anatomia", "group": "Artefakty i regiony genomowe", "timeLabel": "Przed rozdzieleniem linii ludzi i szympansów", "startBP": null, "endBP": null, "text": "System lustrzany (Mirror Neurons) | Przodkowie hominidów / Małpy naczelne | Przed rozdzieleniem linii ludzi i szympansów | Not in source | Parzystość (nadawca-odbiorca) i naśladownictwo | Mechanizm neurologiczny (homolog Broca) | Baza neuronalna dla rozumienia działań innych, stanowiąca preadaptację do rozwoju języka gestykulacyjnego i mowy. | [1]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "System lustrzany (Mirror Neurons)"}, {"label": "Gatunek Hominina", "value": "Przodkowie hominidów / Małpy naczelne"}, {"label": "Szacowany Wiek (Lata)", "value": "Przed rozdzieleniem linii ludzi i szympansów"}, {"label": "Lokalizacja Geograficzna", "value": "Not in source"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Parzystość (nadawca-odbiorca) i naśladownictwo"}, {"label": "Rodzaj Dowodu", "value": "Mechanizm neurologiczny (homolog Broca)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Baza neuronalna dla rozumienia działań innych, stanowiąca preadaptację do rozwoju języka gestykulacyjnego i mowy."}, {"label": "Źródła", "value": "Christiansen & Kirby, 2003, Language Evolution"}]}, {"id": "T23", "sourceSummary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "sourceLinks": [{"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}], "title": "Skrobaczki (idiofony) z Schulen", "lane": "Muzyka i instrumenty", "group": "Artefakty i regiony genomowe", "timeLabel": "Środkowy Paleolit", "startBP": null, "endBP": null, "text": "Skrobaczki (idiofony) z Schulen | Neandertalczyk | Środkowy Paleolit | Belgia | Tworzenie rytmu | Dowód archeologiczny (narzędzia kostne) | Wykorzystanie właściwości akustycznych materiałów do celów komunikacyjnych w kulturze mustierskiej. | [6]", "fields": [{"label": "Artefakt lub Region Genomowy", "value": "Skrobaczki (idiofony) z Schulen"}, {"label": "Gatunek Hominina", "value": "Neandertalczyk"}, {"label": "Szacowany Wiek (Lata)", "value": "Środkowy Paleolit"}, {"label": "Lokalizacja Geograficzna", "value": "Belgia"}, {"label": "Powiązany Zdolność lub Mechanizm", "value": "Tworzenie rytmu"}, {"label": "Rodzaj Dowodu", "value": "Dowód archeologiczny (narzędzia kostne)"}, {"label": "Znaczenie Ewolucyjne (Wnioskowane)", "value": "Wykorzystanie właściwości akustycznych materiałów do celów komunikacyjnych w kulturze mustierskiej."}, {"label": "Źródła", "value": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication"}]}], "modelSections": [{"title": "1. Model Wspólnego Pochodzenia („Musilanguage” / Prozodyczny)", "items": ["Teoria ta zakłada, że muzyka i język wyewoluowały z jednego, holistycznego systemu komunikacji opartego na afekcie i rytmie (Brown, 2017; Mithen, 2005).", "Wspólny przodek (LCA, ok. 5–8 mln lat temu): Komunikacja opierała się na mimowolnych sygnałach afektywnych (Brakke & Savage-Rumbaugh, 1995). Istniały już jednak fundamenty społeczne, takie jak naprzemienność w interakcjach (turn-taking), widoczna u dzisiejszych szympansów (Badihi i in., 2024).", "Etap wczesnego hominina (Ardipithecus, ok. 4,5 mln lat temu): Pionizacja postawy i zmiany w podstawie czaszki (zmniejszenie prognatyzmu, centralne położenie foramen magnum) przesunęły krtań głębiej do szyi (Clark & Henneberg, 2017). Mogło to umożliwić wczesną synchronizację wokalną w grupach, służącą jako „chór terytorialny” (Brown, 2017; Clark i in., 2024).", "Bifurkacja (Rozwidlenie): System rozdzielił się na język (zorientowany na przekaz referencyjny, wykorzystujący kombinatorykę fonemów) oraz muzykę (skupioną na integracji czasowej i tonacji) (Brown, 2017).", "Regulacyjny „Silnik” Języka: Kluczowe dla tego podziału były regiony HAQER (Human Ancestor Quickly Evolved Regions), które ewoluowały gwałtownie po rozdzieleniu z linią szympansów (Casten i in., 2026). Wzmocniły one wiązanie czynników transkrypcyjnych Homeobox i Forkhead (w tym FOXP2), tworząc nowe sieci regulacyjne w mózgu (Casten i in., 2026)."]}, {"title": "2. Model Gestu i Narzędzi (Kognitywno-Motoryczny)", "items": ["Ta narracja kładzie nacisk na rozwój kontroli motorycznej jako fundamentu dla obu systemów (Arbib, 2003; Lieberman, 2000).", "Dwunożność i uwolnienie rąk (Base of Hominin Clade): Pozwoliło na rozwój precyzyjnego chwytu i skomplikowanej pantomimy (Shipton, 2010; Clark i in., 2024).", "Australopiteki i wczesne Homo (3,3–2 mln lat temu): Produkcja narzędzi kamiennych (np. knapping) wymagała sekwencjonowania ruchów, co mogło być fundamentem dla składni (syntax) (Shipton, 2010; Clark i in., 2024). Rytmiczne uderzanie kamieni mogło stanowić pierwszą formę perkusji (Montagu, 2004).", "Rozwój obszaru Broca (~1,9 mln lat temu): Pojawienie się struktur podobnych do ludzkiego obszaru Broca u wczesnych Homo sugeruje rozwój neurologicznego podłoża dla imitacji i wspólnej intencjonalności (Shipton, 2010). Regiony HAQER odegrały tu rolę w rozwoju neuronów kolczystych średnich (MSNs) w prążkowiu, kluczowych dla uczenia się sekwencji wokalnych (Casten i in., 2026)."]}, {"title": "3. Model „Wokalnej Pielęgnacji” i Więzi Społecznej", "items": ["Muzyka i język jako narzędzia do obsługi relacji w dużych grupach, zastępujące iskanie (Dunbar, 2012).", "Vocal Grooming i „Motherese”: Wydłużone dzieciństwo i bezbronność niemowląt wymusiły na matkach używanie kojącego, melodyjnego głosu (IDS – Infant Directed Speech), by utrzymywać kontakt bez dotyku (Falk, 2004; Clark i in., 2024).", "Chóralne śpiewanie obronne: Wspólne wokalizacje mogły odstraszać drapieżniki na otwartych przestrzeniach poprzez symulowanie większej liczebności grupy (Knight & Lewis, 2017; Podlipniak, 2025).", "Konwergencja genetyczna: Regiony podobne do HAQER ewoluowały niezależnie u innych ssaków uczących się wokalnie (np. nietoperzy), co sugeruje, że są one uniwersalnym biologicznym rozwiązaniem dla złożonej komunikacji społecznej (Casten i in., 2026)."]}], "milestoneTitle": "Kamienie milowe i chronologia scalona:", "milestones": ["ok. 6 mln lat temu (LCA): Istnienie biologicznych podstaw do rytmu i naprzemienności (Hattori & Tomonaga, 2020).", "ok. 4,5 mln lat temu (Ar. ramidus): Zmiany w krtani i spadek agresji wewnątrzgatunkowej otwierają drogę do synchronizacji wokalnej (Clark & Henneberg, 2017).", "ok. 2 mln – 600 tys. lat temu: Gwałtowna ewolucja regionów HAQER u wspólnego przodka ludzi i neandertalczyków (Casten i in., 2026).", "ok. 500 tys. – 50 tys. lat temu (Neandertalczycy): Posiadali gen FOXP2 i prawdopodobnie wysoką sprawność regionów HAQER (Casten i in., 2026; Krause i in., 2007). Kontrowersyjne znalezisko z Divje Babe sugeruje tradycję instrumentalną już u neandertalczyków (Turk i in., 2018).", "ok. 40 tys. – 35 tys. lat temu (Górny Paleolit): Eksplozja kulturowa. Potwierdzone flety z kości sępów i ciosów mamuta (Hohle Fels, Geißenklösterle) (Conard i in., 2009; Higham i in., 2012).", "Ostatnie 20 tys. lat (Mezolit/Neolit): Stabilizacja genetyczna regionów HAQER pod wpływem doboru równoważącego (balancing selection). Dobór ten „waży” korzyści z płynności językowej przeciwko fizjologicznym kosztom (tzw. dylemat położniczy – ryzyko komplikacji porodowych przy większych mózgach płodów) (Casten i in., 2026)."], "literatureTitle": "Wykaz literatury:", "literature": ["Badihi, G., Graham, K. E., Grund, C., Safryghin, A., Soldati, A., Donnellan, E., Hashimoto, C., Mine, J. G., Piel, A. K., Stewart, F., Slocombe, K. E., Wilke, C., Townsend, S. W., Zuberbühler, K., Zulberti, C., & Hobaiter, C. (2024). Chimpanzee gestural exchanges share temporal structure with human language. Current Biology, 34(14), R663–R674.", "Brakke, K. E., & Savage-Rumbaugh, E. S. (1995). The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes). Language & Communication, 15(2), 121–148.", "Brown, S. (2017). A joint prosodic origin of language and music. Frontiers in Psychology, 8, 1894.", "Casten, L. G., Koomar, T., Thomas, T. R., Koh, J.-Y., Hofammann, D., Thenuwara, S., Momany, A., O’Brien, M., Murray, J. C., Tomblin, J. B., & Michaelson, J. J. (2026). Ancient regulatory evolution shapes individual language abilities in present-day humans. Science Advances, 12(17), eaed5260.", "Clark, G., & Henneberg, M. (2017). Ardipithecus ramidus and the evolution of language and singing: An early origin for hominin vocal capability. HOMO: Journal of Comparative Human Biology, 68(2), 101–121.", "Clark, G., Saniotis, A., Bednarik, R., Lindahl, M., & Henneberg, M. (2024). Hominin musical sound production: Palaeoecological contexts and self-domestication. Anthropological Review, 87(2), 17–61.", "Conard, N. J., Malina, M., & Münzel, S. C. (2009). New flutes document the earliest musical tradition in southwestern Germany. Nature, 460(7256), 737–740.", "Dunbar, R. I. M. (2012). On the evolutionary function of song and dance. W: N. Bannan (Red.), Music, language, and human evolution (s. 201–214). Oxford University Press.", "Falk, D. (2004). Prelinguistic evolution in early hominins: Whence motherese? Behavioral and Brain Sciences, 27(4), 491–502.", "Hattori, Y., & Tomonaga, M. (2020). Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes). Proceedings of the National Academy of Sciences, 117(2), 936–942.", "Higham, T., Basell, L., Jacobi, R., Wood, R., Bronk Ramsey, C., & Conard, N. J. (2012). Testing models for the beginnings of the Aurignacian and the advent of figurative art and music: The radiocarbon chronology of Geißenklösterle. Journal of Human Evolution, 62(6), 664–676.", "Knight, C., & Lewis, J. (2017). Wild voices: Mimicry, reversal, metaphor, and the emergence of language. Current Anthropology, 58(4), 435–453.", "Krause, J., Lalueza-Fox, C., Orlando, L., Enard, W., Green, R. E., Burbano, H. A., Hublin, J.-J., Hänni, C., Fortea, J., de la Rasilla, M., Bertranpetit, J., Rosas, A., & Pääbo, S. (2007). The derived FOXP2 variant of modern humans was shared with Neandertals. Current Biology, 17(21), 1908–1912.", "Mithen, S. J. (2005). The singing Neanderthals: The origins of music, language, mind, and body. Harvard University Press.", "Montagu, J. (2004). How old is music? The Galpin Society Journal, 57, 171–182.", "Podlipniak, P. (2025). The role of musical pitch in long-distance defensive signaling. Annals of the New York Academy of Sciences, 1550, 206–226.", "Shipton, C. (2010). Imitation and shared intentionality in the Acheulean. Cambridge Archaeological Journal, 20(2), 197–210.", "Turk, M., Turk, I., Dimkaroski, L., Blackwell, B. A. B., Horusitzky, F. Z., Otte, M., Bastiani, G., & Korat, L. (2018). The Mousterian musical instrument from the Divje Babe I Cave (Slovenia): Arguments on the material evidence for Neanderthal musical behaviour. L’Anthropologie, 122(4), 679–706."], "sourceIndex": [{"number": 1, "authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}, {"number": 2, "authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}, {"number": 3, "authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}, {"number": 4, "authorYear": "Clark & Henneberg, 2017", "title": "Ardipithecus ramidus and the evolution of language and singing", "summary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "url": "https://doi.org/10.1016/j.jchb.2017.03.001", "doi": "10.1016/j.jchb.2017.03.001", "note": null}, {"number": 5, "authorYear": "Tuniz et al., 2011", "title": "Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "summary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "url": "https://doi.org/10.1111/j.1475-4754.2011.00630.x", "doi": "10.1111/j.1475-4754.2011.00630.x", "note": null}, {"number": 6, "authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"number": 7, "authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}, {"number": 8, "authorYear": "Qirko, 2024", "title": "Pace setting as an adaptive precursor of rhythmic musicality", "summary": "Qirko, 2024, Pace setting as an adaptive precursor of rhythmic musicality", "url": "https://doi.org/10.1111/nyas.15120", "doi": "10.1111/nyas.15120", "note": null}, {"number": 9, "authorYear": "Badihi et al., 2024", "title": "Chimpanzee gestural exchanges share temporal structure with human language", "summary": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language", "url": "https://doi.org/10.1016/j.cub.2024.06.009", "doi": "10.1016/j.cub.2024.06.009", "note": null}, {"number": 10, "authorYear": "Gonseth et al., 2017", "title": "Some dynamics of back-and-forth gestures in chimpanzees", "summary": "Gonseth et al., 2017, Some dynamics of back-and-forth gestures in chimpanzees", "url": "https://doi.org/10.1098/rsbl.2017.0398", "doi": "10.1098/rsbl.2017.0398", "note": null}, {"number": 11, "authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}, {"number": 12, "authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}, {"number": 13, "authorYear": "Diedrich, 2015", "title": "'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens", "summary": "Diedrich, 2015, 'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens", "url": "https://doi.org/10.1098/rsos.140022", "doi": "10.1098/rsos.140022", "note": null}, {"number": 14, "authorYear": "Morley, 2006", "title": "Mousterian musicianship? The case of the Divje Babe I bone", "summary": "Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone", "url": "https://doi.org/10.1111/j.1468-0092.2006.00264.x", "doi": "10.1111/j.1468-0092.2006.00264.x", "note": null}, {"number": 15, "authorYear": "Higham et al., 2012", "title": "Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "summary": "Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "url": "https://doi.org/10.1016/j.jhevol.2012.03.003", "doi": "10.1016/j.jhevol.2012.03.003", "note": null}, {"number": 16, "authorYear": "Conard et al., 2009", "title": "New flutes document the earliest musical tradition in southwestern Germany", "summary": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "url": "https://doi.org/10.1038/nature08169", "doi": "10.1038/nature08169", "note": null}, {"number": 17, "authorYear": "King & Santiago, 2011", "title": "Soundscapes of the Everyday in Ancient Oaxaca, Mexico", "summary": "King & Santiago, 2011, Soundscapes of the Everyday in Ancient Oaxaca, Mexico", "url": "https://doi.org/10.1007/s11759-011-9171-y", "doi": "10.1007/s11759-011-9171-y", "note": null}], "citationLinks": [{"citation": "Badihi i in., 2024", "authorYear": "Badihi et al., 2024", "title": "Chimpanzee gestural exchanges share temporal structure with human language", "summary": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language", "url": "https://doi.org/10.1016/j.cub.2024.06.009", "doi": "10.1016/j.cub.2024.06.009", "note": null}, {"citation": "Arbib, 2003", "authorYear": "Arbib, 2003", "title": "The Evolving Mirror System: A Neural Basis for Language Readiness", "summary": "Arbib, 2003, The Evolving Mirror System: A Neural Basis for Language Readiness", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.003.0010", "doi": "10.1093/acprof:oso/9780199244843.003.0010", "note": null}, {"citation": "Brakke & Savage-Rumbaugh, 1995", "authorYear": "Brakke & Savage-Rumbaugh, 1995", "title": "The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)", "summary": "Brakke & Savage-Rumbaugh, 1995, The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)", "url": "https://doi.org/10.1016/0271-5309(95)00001-7", "doi": "10.1016/0271-5309(95)00001-7", "note": null}, {"citation": "Brown, 2017", "authorYear": "Brown, 2017", "title": "A joint prosodic origin of language and music", "summary": "Brown, 2017, A joint prosodic origin of language and music", "url": "https://doi.org/10.3389/fpsyg.2017.01894", "doi": "10.3389/fpsyg.2017.01894", "note": null}, {"citation": "Mithen, 2005", "authorYear": "Mithen, 2005", "title": "The singing Neanderthals: The origins of music, language, mind, and body", "summary": "Mithen, 2005, The singing Neanderthals: The origins of music, language, mind, and body", "url": "https://openlibrary.org/books/OL9833832M/The_Singing_Neanderthals", "doi": null, "note": "książka; stabilny rekord online"}, {"citation": "Clark & Henneberg, 2017", "authorYear": "Clark & Henneberg, 2017", "title": "Ardipithecus ramidus and the evolution of language and singing", "summary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "url": "https://doi.org/10.1016/j.jchb.2017.03.001", "doi": "10.1016/j.jchb.2017.03.001", "note": null}, {"citation": "Clark i in., 2024", "authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"citation": "Casten i in., 2026", "authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}, {"citation": "Shipton, 2010", "authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}, {"citation": "Montagu, 2004", "authorYear": "Montagu, 2004", "title": "How old is music?", "summary": "Montagu, 2004, How old is music?", "url": "https://www.jstor.org/stable/25163800", "doi": null, "note": "brak DOI w indeksie; stabilny link JSTOR"}, {"citation": "Dunbar, 2012", "authorYear": "Dunbar, 2012", "title": "On the evolutionary function of song and dance", "summary": "Dunbar, 2012, On the evolutionary function of song and dance", "url": "https://doi.org/10.1093/acprof:osobl/9780199227341.003.0008", "doi": "10.1093/acprof:osobl/9780199227341.003.0008", "note": null}, {"citation": "Falk, 2004", "authorYear": "Falk, 2004", "title": "Prelinguistic evolution in early hominins: Whence motherese?", "summary": "Falk, 2004, Prelinguistic evolution in early hominins: Whence motherese?", "url": "https://doi.org/10.1017/S0140525X04000111", "doi": "10.1017/S0140525X04000111", "note": null}, {"citation": "Knight & Lewis, 2017", "authorYear": "Knight & Lewis, 2017", "title": "Wild voices: Mimicry, reversal, metaphor, and the emergence of language", "summary": "Knight & Lewis, 2017, Wild voices: Mimicry, reversal, metaphor, and the emergence of language", "url": "https://doi.org/10.1086/692905", "doi": "10.1086/692905", "note": null}, {"citation": "Lieberman, 2000", "authorYear": "Lieberman, 2000", "title": "Human Language and Our Reptilian Brain: The Subcortical Bases of Speech, Syntax, and Thought", "summary": "Lieberman, 2000, Human Language and Our Reptilian Brain: The Subcortical Bases of Speech, Syntax, and Thought", "url": "https://doi.org/10.4159/9780674040229", "doi": "10.4159/9780674040229", "note": null}, {"citation": "Podlipniak, 2025", "authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}, {"citation": "Hattori & Tomonaga, 2020", "authorYear": "Hattori & Tomonaga, 2020", "title": "Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)", "summary": "Hattori & Tomonaga, 2020, Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)", "url": "https://doi.org/10.1073/pnas.1910318116", "doi": "10.1073/pnas.1910318116", "note": null}, {"citation": "Krause i in., 2007", "authorYear": "Krause et al., 2007", "title": "The derived FOXP2 variant of modern humans was shared with Neandertals", "summary": "Krause et al., 2007, The derived FOXP2 variant of modern humans was shared with Neandertals", "url": "https://doi.org/10.1016/j.cub.2007.10.008", "doi": "10.1016/j.cub.2007.10.008", "note": null}, {"citation": "Turk i in., 2018", "authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}, {"citation": "Conard i in., 2009", "authorYear": "Conard et al., 2009", "title": "New flutes document the earliest musical tradition in southwestern Germany", "summary": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "url": "https://doi.org/10.1038/nature08169", "doi": "10.1038/nature08169", "note": null}, {"citation": "Higham i in., 2012", "authorYear": "Higham et al., 2012", "title": "Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "summary": "Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "url": "https://doi.org/10.1016/j.jhevol.2012.03.003", "doi": "10.1016/j.jhevol.2012.03.003", "note": null}], "articleLinks": [{"authorYear": "Christiansen & Kirby, 2003", "title": "Language Evolution", "summary": "Christiansen & Kirby, 2003, Language Evolution", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.001.0001", "doi": "10.1093/acprof:oso/9780199244843.001.0001", "note": null}, {"authorYear": "Casten et al., 2026", "title": "Ancient regulatory evolution shapes individual language abilities in present-day humans", "summary": "Casten et al., 2026, Ancient regulatory evolution shapes individual language abilities in present-day humans", "url": "https://doi.org/10.1126/sciadv.aed5260", "doi": "10.1126/sciadv.aed5260", "note": null}, {"authorYear": "Podlipniak, 2025", "title": "The role of musical pitch in long-distance defensive signaling", "summary": "Podlipniak, 2025, The role of musical pitch in long-distance defensive signaling", "url": "https://doi.org/10.1111/nyas.70000", "doi": "10.1111/nyas.70000", "note": null}, {"authorYear": "Clark & Henneberg, 2017", "title": "Ardipithecus ramidus and the evolution of language and singing", "summary": "Clark & Henneberg, 2017, Ardipithecus ramidus and the evolution of language and singing", "url": "https://doi.org/10.1016/j.jchb.2017.03.001", "doi": "10.1016/j.jchb.2017.03.001", "note": null}, {"authorYear": "Tuniz et al., 2011", "title": "Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "summary": "Tuniz et al., 2011, Did Neanderthals play music? X-ray computed micro-tomography of the Divje Babe 'flute'", "url": "https://doi.org/10.1111/j.1475-4754.2011.00630.x", "doi": "10.1111/j.1475-4754.2011.00630.x", "note": null}, {"authorYear": "Clark et al., 2024", "title": "Hominin musical sound production: Palaeoecological contexts and self-domestication", "summary": "Clark et al., 2024, Hominin musical sound production: Palaeoecological contexts and self-domestication", "url": "https://doi.org/10.18778/1898-6773.87.2.02", "doi": "10.18778/1898-6773.87.2.02", "note": null}, {"authorYear": "Shipton, 2010", "title": "Imitation and shared intentionality in the Acheulean", "summary": "Shipton, 2010, Imitation and shared intentionality in the Acheulean", "url": "https://doi.org/10.1017/S0959774310000235", "doi": "10.1017/S0959774310000235", "note": null}, {"authorYear": "Qirko, 2024", "title": "Pace setting as an adaptive precursor of rhythmic musicality", "summary": "Qirko, 2024, Pace setting as an adaptive precursor of rhythmic musicality", "url": "https://doi.org/10.1111/nyas.15120", "doi": "10.1111/nyas.15120", "note": null}, {"authorYear": "Badihi et al., 2024", "title": "Chimpanzee gestural exchanges share temporal structure with human language", "summary": "Badihi et al., 2024, Chimpanzee gestural exchanges share temporal structure with human language", "url": "https://doi.org/10.1016/j.cub.2024.06.009", "doi": "10.1016/j.cub.2024.06.009", "note": null}, {"authorYear": "Gonseth et al., 2017", "title": "Some dynamics of back-and-forth gestures in chimpanzees", "summary": "Gonseth et al., 2017, Some dynamics of back-and-forth gestures in chimpanzees", "url": "https://doi.org/10.1098/rsbl.2017.0398", "doi": "10.1098/rsbl.2017.0398", "note": null}, {"authorYear": "d'Errico et al., 2003", "title": "Archaeological evidence for the emergence of language, symbolism, and music", "summary": "d'Errico et al., 2003, Archaeological evidence for the emergence of language, symbolism, and music", "url": "https://doi.org/10.1023/A:1023980201043", "doi": "10.1023/A:1023980201043", "note": null}, {"authorYear": "Turk et al., 2018", "title": "The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "summary": "Turk et al., 2018, The Mousterian musical instrument from the Divje Babe I Cave (Slovenia)", "url": "https://doi.org/10.1016/j.anthro.2018.10.001", "doi": "10.1016/j.anthro.2018.10.001", "note": null}, {"authorYear": "Diedrich, 2015", "title": "'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens", "summary": "Diedrich, 2015, 'Neanderthal bone flutes': simply products of Ice Age spotted hyena scavenging activities on cave bear cubs in European cave bear dens", "url": "https://doi.org/10.1098/rsos.140022", "doi": "10.1098/rsos.140022", "note": null}, {"authorYear": "Morley, 2006", "title": "Mousterian musicianship? The case of the Divje Babe I bone", "summary": "Morley, 2006, Mousterian musicianship? The case of the Divje Babe I bone", "url": "https://doi.org/10.1111/j.1468-0092.2006.00264.x", "doi": "10.1111/j.1468-0092.2006.00264.x", "note": null}, {"authorYear": "Higham et al., 2012", "title": "Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "summary": "Higham et al., 2012, Testing models for the beginnings of the Aurignacian and the advent of figurative art and music", "url": "https://doi.org/10.1016/j.jhevol.2012.03.003", "doi": "10.1016/j.jhevol.2012.03.003", "note": null}, {"authorYear": "Conard et al., 2009", "title": "New flutes document the earliest musical tradition in southwestern Germany", "summary": "Conard et al., 2009, New flutes document the earliest musical tradition in southwestern Germany", "url": "https://doi.org/10.1038/nature08169", "doi": "10.1038/nature08169", "note": null}, {"authorYear": "King & Santiago, 2011", "title": "Soundscapes of the Everyday in Ancient Oaxaca, Mexico", "summary": "King & Santiago, 2011, Soundscapes of the Everyday in Ancient Oaxaca, Mexico", "url": "https://doi.org/10.1007/s11759-011-9171-y", "doi": "10.1007/s11759-011-9171-y", "note": null}, {"authorYear": "Arbib, 2003", "title": "The Evolving Mirror System: A Neural Basis for Language Readiness", "summary": "Arbib, 2003, The Evolving Mirror System: A Neural Basis for Language Readiness", "url": "https://doi.org/10.1093/acprof:oso/9780199244843.003.0010", "doi": "10.1093/acprof:oso/9780199244843.003.0010", "note": null}, {"authorYear": "Brakke & Savage-Rumbaugh, 1995", "title": "The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)", "summary": "Brakke & Savage-Rumbaugh, 1995, The development of language skills in bonobos (Pan paniscus) and chimpanzees (Pan troglodytes)", "url": "https://doi.org/10.1016/0271-5309(95)00001-7", "doi": "10.1016/0271-5309(95)00001-7", "note": null}, {"authorYear": "Brown, 2017", "title": "A joint prosodic origin of language and music", "summary": "Brown, 2017, A joint prosodic origin of language and music", "url": "https://doi.org/10.3389/fpsyg.2017.01894", "doi": "10.3389/fpsyg.2017.01894", "note": null}, {"authorYear": "Dunbar, 2012", "title": "On the evolutionary function of song and dance", "summary": "Dunbar, 2012, On the evolutionary function of song and dance", "url": "https://doi.org/10.1093/acprof:osobl/9780199227341.003.0008", "doi": "10.1093/acprof:osobl/9780199227341.003.0008", "note": null}, {"authorYear": "Falk, 2004", "title": "Prelinguistic evolution in early hominins: Whence motherese?", "summary": "Falk, 2004, Prelinguistic evolution in early hominins: Whence motherese?", "url": "https://doi.org/10.1017/S0140525X04000111", "doi": "10.1017/S0140525X04000111", "note": null}, {"authorYear": "Hattori & Tomonaga, 2020", "title": "Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)", "summary": "Hattori & Tomonaga, 2020, Rhythmic swaying induced by sound in chimpanzees (Pan troglodytes)", "url": "https://doi.org/10.1073/pnas.1910318116", "doi": "10.1073/pnas.1910318116", "note": null}, {"authorYear": "Knight & Lewis, 2017", "title": "Wild voices: Mimicry, reversal, metaphor, and the emergence of language", "summary": "Knight & Lewis, 2017, Wild voices: Mimicry, reversal, metaphor, and the emergence of language", "url": "https://doi.org/10.1086/692905", "doi": "10.1086/692905", "note": null}, {"authorYear": "Lieberman, 2000", "title": "Human Language and Our Reptilian Brain: The Subcortical Bases of Speech, Syntax, and Thought", "summary": "Lieberman, 2000, Human Language and Our Reptilian Brain: The Subcortical Bases of Speech, Syntax, and Thought", "url": "https://doi.org/10.4159/9780674040229", "doi": "10.4159/9780674040229", "note": null}, {"authorYear": "Krause et al., 2007", "title": "The derived FOXP2 variant of modern humans was shared with Neandertals", "summary": "Krause et al., 2007, The derived FOXP2 variant of modern humans was shared with Neandertals", "url": "https://doi.org/10.1016/j.cub.2007.10.008", "doi": "10.1016/j.cub.2007.10.008", "note": null}, {"authorYear": "Mithen, 2005", "title": "The singing Neanderthals: The origins of music, language, mind, and body", "summary": "Mithen, 2005, The singing Neanderthals: The origins of music, language, mind, and body", "url": "https://openlibrary.org/books/OL9833832M/The_Singing_Neanderthals", "doi": null, "note": "książka; stabilny rekord online"}, {"authorYear": "Montagu, 2004", "title": "How old is music?", "summary": "Montagu, 2004, How old is music?", "url": "https://www.jstor.org/stable/25163800", "doi": null, "note": "brak DOI w indeksie; stabilny link JSTOR"}], "tableHeader": ["Artefakt lub Region Genomowy", "Gatunek Hominina", "Szacowany Wiek (Lata)", "Lokalizacja Geograficzna", "Powiązany Zdolność lub Mechanizm", "Rodzaj Dowodu", "Znaczenie Ewolucyjne (Wnioskowane)", "Źródło"], "tableRows": [{"rowNumber": "R2", "Artefakt lub Region Genomowy": "Gen FOXP2", "Gatunek Hominina": "Homo sapiens, Neandertalczyk", "Szacowany Wiek (Lata)": "Ponad 300 000 BP (wspólny wariant)", "Lokalizacja Geograficzna": "Globalnie (Eurazja, Afryka)", "Powiązany Zdolność lub Mechanizm": "Kontrola motoryczna mowy, krtani i gramatyka", "Rodzaj Dowodu": "Dowód genetyczny (analiza DNA kopalnego i współczesnego)", "Znaczenie Ewolucyjne (Wnioskowane)": "Kluczowy fundament dla rozwoju mowy i precyzyjnej kontroli aparatu głosowego; sugeruje obecność biologicznych podstaw języka u wspólnego przodka.", "Źródło": "[1-5]"}, {"rowNumber": "R3", "Artefakt lub Region Genomowy": "Regiony HAQERs (Human Ancestor Quickly Evolved Regions)", "Gatunek Hominina": "Anatomicznie Nowoczesny Człowiek (AMH), przodkowie hominidów", "Szacowany Wiek (Lata)": "600 000 – 6 000 000 BP (ewolucja ciągła)", "Lokalizacja Geograficzna": "Globalnie", "Powiązany Zdolność lub Mechanizm": "Zdolność do mowy, sieci regulacyjne FOXP2, procesy poznawcze", "Rodzaj Dowodu": "Dowód genetyczny (analiza regulacyjna genomu)", "Znaczenie Ewolucyjne (Wnioskowane)": "Innowacje regulacyjne wzmocniły sieci neuronalne wspierające rozwój unikalnych ludzkich cech poznawczych i mowy.", "Źródło": "[2, 3]"}, {"rowNumber": "R4", "Artefakt lub Region Genomowy": "Morfologia krtani i podstawy czaszki", "Gatunek Hominina": "Ardipithecus ramidus", "Szacowany Wiek (Lata)": "4 400 000 BP", "Lokalizacja Geograficzna": "Etiopia", "Powiązany Zdolność lub Mechanizm": "Wczesna modulacja wokalna, samoudomowienie", "Rodzaj Dowodu": "Dowód anatomiczny (skamieniałości)", "Znaczenie Ewolucyjne (Wnioskowane)": "Zmiany strukturalne sprzyjające redukcji agresji i zwiększeniu zdolności wokalnych przed znacznym powiększeniem mózgu.", "Źródło": "[4]"}, {"rowNumber": "R5", "Artefakt lub Region Genomowy": "Kupule i litofony", "Gatunek Hominina": "Australopitek / Homo erectus", "Szacowany Wiek (Lata)": "2 000 000 – 3 000 000 BP", "Lokalizacja Geograficzna": "Indie (Daraki-Chattan), RPA", "Powiązany Zdolność lub Mechanizm": "Rytm, perkusyjna produkcja dźwięku", "Rodzaj Dowodu": "Dowód archeologiczny (litofony)", "Znaczenie Ewolucyjne (Wnioskowane)": "Początki rytmicznego współdziałania; dźwięk jako narzędzie spajania grupy i obrony przed drapieżnikami.", "Źródło": "[6]"}, {"rowNumber": "R6", "Artefakt lub Region Genomowy": "Region Broca (trzeci dolny zakręt czołowy)", "Gatunek Hominina": "Wczesny Homo (np. KNM-ER 1470)", "Szacowany Wiek (Lata)": "ok. 1 900 000 BP", "Lokalizacja Geograficzna": "Afryka Wschodnia (Koobi Fora)", "Powiązany Zdolność lub Mechanizm": "Naśladownictwo, kontrola manualna, potencjał językowy", "Rodzaj Dowodu": "Paleoneurologia (odlewy endokraniale)", "Znaczenie Ewolucyjne (Wnioskowane)": "Wyłonienie się architektury neuronowej niezbędnej do społecznej transmisji wiedzy i późniejszej produkcji mowy.", "Źródło": "[7]"}, {"rowNumber": "R7", "Artefakt lub Region Genomowy": "Aczelskie narzędzia dwustronne (pięściaki)", "Gatunek Hominina": "Homo erectus / Homo heidelbergensis", "Szacowany Wiek (Lata)": "1 700 000 – 250 000 BP", "Lokalizacja Geograficzna": "Afryka, Europa, Indie", "Powiązany Zdolność lub Mechanizm": "Wspólna intencjonalność, zaawansowane naśladownictwo", "Rodzaj Dowodu": "Dowód technologiczny (łańcuch operacyjny)", "Znaczenie Ewolucyjne (Wnioskowane)": "Wymagały wieloetapowego planowania, co wskazuje na zaawansowaną ewolucję procesów poznawczych przed pojawieniem się AMH.", "Źródło": "[7]"}, {"rowNumber": "R8", "Artefakt lub Region Genomowy": "Utrzymywanie tempa (Pace setting)", "Gatunek Hominina": "Homo erectus / Homo sapiens", "Szacowany Wiek (Lata)": "Od pojawienia się Homo erectus", "Lokalizacja Geograficzna": "Globalnie", "Powiązany Zdolność lub Mechanizm": "Rytmiczna muzykalność", "Rodzaj Dowodu": "Analiza ewolucyjna i biomechaniczna", "Znaczenie Ewolucyjne (Wnioskowane)": "Adaptacja do długodystansowego poruszania się jako prekursora rozwoju percepcji i produkcji rytmu w muzyce.", "Źródło": "[8]"}, {"rowNumber": "R9", "Artefakt lub Region Genomowy": "System lustrzany (Mirror Neurons)", "Gatunek Hominina": "Przodkowie hominidów / Małpy naczelne", "Szacowany Wiek (Lata)": "Przed rozdzieleniem linii ludzi i szympansów", "Lokalizacja Geograficzna": "Not in source", "Powiązany Zdolność lub Mechanizm": "Parzystość (nadawca-odbiorca) i naśladownictwo", "Rodzaj Dowodu": "Mechanizm neurologiczny (homolog Broca)", "Znaczenie Ewolucyjne (Wnioskowane)": "Baza neuronalna dla rozumienia działań innych, stanowiąca preadaptację do rozwoju języka gestykulacyjnego i mowy.", "Źródło": "[1]"}, {"rowNumber": "R10", "Artefakt lub Region Genomowy": "Wymiana gestów i deiksa", "Gatunek Hominina": "Szympansy (Pan troglodytes)", "Szacowany Wiek (Lata)": "Współczesne (mechanizm ancestralny)", "Lokalizacja Geograficzna": "Afryka Wschodnia, Japonia", "Powiązany Zdolność lub Mechanizm": "Struktura konwersacji, referencja przestrzenna", "Rodzaj Dowodu": "Obserwacja behawioralna i badania eksperymentalne", "Znaczenie Ewolucyjne (Wnioskowane)": "Wspólna struktura czasowa i dostosowanie sygnałów sugerują ewolucyjne korzenie ludzkiej komunikacji i słów deiktycznych.", "Źródło": "[9, 10]"}, {"rowNumber": "R11", "Artefakt lub Region Genomowy": "Fragmenty pigmentów (ochra)", "Gatunek Hominina": "Archaiczny Homo sapiens", "Szacowany Wiek (Lata)": "260 000 – 400 000 BP", "Lokalizacja Geograficzna": "Twin Rivers, Zambia", "Powiązany Zdolność lub Mechanizm": "Symbolizm i prawdopodobnie język", "Rodzaj Dowodu": "Dowód archeologiczny (pigmenty)", "Znaczenie Ewolucyjne (Wnioskowane)": "Wczesne dowody na zachowania symboliczne poprzedzające pojawienie się Anatomicznie Nowoczesnego Człowieka (AMH).", "Źródło": "[11]"}, {"rowNumber": "R12", "Artefakt lub Region Genomowy": "Figurka z Berekhat Ram", "Gatunek Hominina": "Homo erectus lub nieokreślony hominid", "Szacowany Wiek (Lata)": "230 000 – 233 000 BP", "Lokalizacja Geograficzna": "Izrael, Syria", "Powiązany Zdolność lub Mechanizm": "Symbolizm, sztuka figuratywna", "Rodzaj Dowodu": "Dowód archeologiczny (nacięty tuf bazaltowy)", "Znaczenie Ewolucyjne (Wnioskowane)": "Potencjalnie najstarszy przykład intencjonalnego odwzorowania ludzkiej formy i myślenia symbolicznego.", "Źródło": "[1, 11]"}, {"rowNumber": "R13", "Artefakt lub Region Genomowy": "Pazury orła bielika (biżuteria)", "Gatunek Hominina": "Neandertalczyk", "Szacowany Wiek (Lata)": "ok. 130 000 BP", "Lokalizacja Geograficzna": "Krapina, Chorwacja", "Powiązany Zdolność lub Mechanizm": "Symbolizm, ozdabianie ciała", "Rodzaj Dowodu": "Dowód archeologiczny (zmodyfikowane szczątki)", "Znaczenie Ewolucyjne (Wnioskowane)": "Jeden z najwcześniejszych dowodów na zachowania symboliczne i estetyczne u neandertalczyków.", "Źródło": "[12]"}, {"rowNumber": "R14", "Artefakt lub Region Genomowy": "Grawerowana ochra i narzędzia kostne z Blombos", "Gatunek Hominina": "Anatomicznie Nowoczesny Człowiek (AMH)", "Szacowany Wiek (Lata)": "70 000 – 77 000 BP", "Lokalizacja Geograficzna": "RPA", "Powiązany Zdolność lub Mechanizm": "Symbolizm, abstrakcyjne myślenie, komunikacja", "Rodzaj Dowodu": "Dowód archeologiczny (ryty geometryczne)", "Znaczenie Ewolucyjne (Wnioskowane)": "Potwierdza użycie ustalonego kodu symbolicznego i nowoczesną zdolność do przekazywania tradycji technicznych.", "Źródło": "[1, 3, 6, 11]"}, {"rowNumber": "R15", "Artefakt lub Region Genomowy": "Kość gnykowa (Hyoid) z Kebara", "Gatunek Hominina": "Neandertalczyk", "Szacowany Wiek (Lata)": "60 000 BP", "Lokalizacja Geograficzna": "Izrael", "Powiązany Zdolność lub Mechanizm": "Zdolność do fonacji i mowy członowanej", "Rodzaj Dowodu": "Dowód paleontologiczny (morfologia szkieletu)", "Znaczenie Ewolucyjne (Wnioskowane)": "Anatomia traktu głosowego zbliżona do ludzkiej sugeruje biologiczną zdolność do produkcji dźwięków mowy.", "Źródło": "[1, 11]"}, {"rowNumber": "R16", "Artefakt lub Region Genomowy": "Pochówki z ochrą (np. Lake Mungo)", "Gatunek Hominina": "Anatomicznie Nowoczesny Człowiek (AMH)", "Szacowany Wiek (Lata)": "43 000 – 62 000 BP", "Lokalizacja Geograficzna": "Australia", "Powiązany Zdolność lub Mechanizm": "Rytuał i samoświadomość", "Rodzaj Dowodu": "Dowód archeologiczny (pochówek)", "Znaczenie Ewolucyjne (Wnioskowane)": "Dowód na rytualizację i zdolność do myślenia o rzeczach nieobecnych, co wymaga rozwiniętego języka symbolicznego.", "Źródło": "[1]"}, {"rowNumber": "R17", "Artefakt lub Region Genomowy": "Instrument z Divje Babe I (kość niedźwiedzia)", "Gatunek Hominina": "Neandertalczyk (dawniej), obecnie hiena jaskiniowa", "Szacowany Wiek (Lata)": "43 000 – 60 000 BP", "Lokalizacja Geograficzna": "Słowenia", "Powiązany Zdolność lub Mechanizm": "Muzyka (sporne)", "Rodzaj Dowodu": "Dowód tafonomiczny (ślady zębów) lub artefakt", "Znaczenie Ewolucyjne (Wnioskowane)": "Status instrumentu jest sporny; nowsze analizy sugerują, że otwory są wynikiem żerowania drapieżników, a nie celowej produkcji.", "Źródło": "[5, 6, 12-14]"}, {"rowNumber": "R18", "Artefakt lub Region Genomowy": "Narzędzia kostne (gładziki, polerki)", "Gatunek Hominina": "Neandertalczyk", "Szacowany Wiek (Lata)": "ok. 50 000 BP", "Lokalizacja Geograficzna": "Francja (Abri Peyrony, Pech de l’Azé)", "Powiązany Zdolność lub Mechanizm": "Specjalistyczna obróbka surowców", "Rodzaj Dowodu": "Dowód archeologiczny (narzędzia kostne)", "Znaczenie Ewolucyjne (Wnioskowane)": "Dowód na niezależne innowacje technologiczne neandertalczyków przed kontaktem z AMH.", "Źródło": "[5, 12]"}, {"rowNumber": "R19", "Artefakt lub Region Genomowy": "Flety z jaskiń Jury Szwabskiej", "Gatunek Hominina": "Anatomicznie Nowoczesny Człowiek (AMH)", "Szacowany Wiek (Lata)": "35 000 – 42 500 BP", "Lokalizacja Geograficzna": "Niemcy (Hohle Fels, Geißenklösterle, Vogelherd)", "Powiązany Zdolność lub Mechanizm": "Złożona muzykalność i komunikacja symboliczna", "Rodzaj Dowodu": "Dowód archeologiczny (flety z kości i ciosu mamuta)", "Znaczenie Ewolucyjne (Wnioskowane)": "Najstarsza potwierdzona tradycja muzyczna; wspierała sieci społeczne i ułatwiała ekspansję demograficzną AMH.", "Źródło": "[5, 14-16]"}, {"rowNumber": "R20", "Artefakt lub Region Genomowy": "Grawerowana skała", "Gatunek Hominina": "Neandertalczyk", "Szacowany Wiek (Lata)": "ok. 39 000 BP", "Lokalizacja Geograficzna": "Jaskinia Gorhama, Gibraltar", "Powiązany Zdolność lub Mechanizm": "Abstrakcyjna ekspresja graficzna", "Rodzaj Dowodu": "Ryt skalny", "Znaczenie Ewolucyjne (Wnioskowane)": "Wskazuje na zdolność neandertalczyków do tworzenia trwałych oznaczeń o charakterze symbolicznym.", "Źródło": "[12]"}, {"rowNumber": "R21", "Artefakt lub Region Genomowy": "Ozdoby osobiste i biżuteria", "Gatunek Hominina": "Neandertalczyk (Kultura szatelperońska)", "Szacowany Wiek (Lata)": "37 000 – 40 000 BP", "Lokalizacja Geograficzna": "Grotte du Renne, Francja", "Powiązany Zdolność lub Mechanizm": "Symbolizm, tożsamość społeczna", "Rodzaj Dowodu": "Dowód archeologiczny (perforowane zęby i muszle)", "Znaczenie Ewolucyjne (Wnioskowane)": "Autonomiczny rozwój zachowań symbolicznych u neandertalczyków niezależny od wpływu AMH.", "Źródło": "[11]"}, {"rowNumber": "R22", "Artefakt lub Region Genomowy": "Instrumenty z Isturitz", "Gatunek Hominina": "Anatomicznie Nowoczesny Człowiek (AMH)", "Szacowany Wiek (Lata)": "30 000 – 45 000 BP", "Lokalizacja Geograficzna": "Francja", "Powiązany Zdolność lub Mechanizm": "Tradycje muzyczne, integracja społeczna", "Rodzaj Dowodu": "Dowód archeologiczny (flety z kości ptasich)", "Znaczenie Ewolucyjne (Wnioskowane)": "Ugruntowana rola muzyki w strukturach społecznych górnego paleolitu; dowód na ciągłość tradycji instrumentalnej.", "Źródło": "[1, 3, 5, 6, 11, 16]"}, {"rowNumber": "R23", "Artefakt lub Region Genomowy": "Skrobaczki (idiofony) z Schulen", "Gatunek Hominina": "Neandertalczyk", "Szacowany Wiek (Lata)": "Środkowy Paleolit", "Lokalizacja Geograficzna": "Belgia", "Powiązany Zdolność lub Mechanizm": "Tworzenie rytmu", "Rodzaj Dowodu": "Dowód archeologiczny (narzędzia kostne)", "Znaczenie Ewolucyjne (Wnioskowane)": "Wykorzystanie właściwości akustycznych materiałów do celów komunikacyjnych w kulturze mustierskiej.", "Źródło": "[6]"}, {"rowNumber": "R24", "Artefakt lub Region Genomowy": "Ceramika i instrumenty gliniane z Oaxaca", "Gatunek Hominina": "Anatomicznie Nowoczesny Człowiek", "Szacowany Wiek (Lata)": "800 – 1000 BP (975 – 1220 AD)", "Lokalizacja Geograficzna": "Meksyk", "Powiązany Zdolność lub Mechanizm": "Dźwiękowy krajobraz rytualny, komunikacja", "Rodzaj Dowodu": "Dowód archeologiczny (ceramika, dzwonki, gwizdki)", "Znaczenie Ewolucyjne (Wnioskowane)": "Wykorzystanie dźwięku do rytuałów i sygnałów dalekosiężnych łączących wspólnoty.", "Źródło": "[17]"}]}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById("source-data").textContent);
+    const laneColors = {
+      "Chronologia scalona": "#1f7a68",
+      "Modele ewolucji": "#b65335",
+      "Genetyka i anatomia": "#2472a5",
+      "Technologie i dźwięk": "#9a7318",
+      "Symbolizm i kultura": "#6c5b8c",
+      "Muzyka i instrumenty": "#b04463",
+      "Zachowania współczesne": "#4c7f3f"
+    };
+
+    const laneSymbols = {
+      "Chronologia scalona": "●",
+      "Modele ewolucji": "◆",
+      "Genetyka i anatomia": "◇",
+      "Technologie i dźwięk": "■",
+      "Symbolizm i kultura": "▲",
+      "Muzyka i instrumenty": "◈",
+      "Zachowania współczesne": "⊙"
+    };
+
+    const sourceLookup = new Map(DATA.sourceIndex.map(item => [String(item.number), item]));
+    const citationLinks = [...(DATA.citationLinks || [])].sort((a, b) => b.citation.length - a.citation.length);
+    const articleLinks = DATA.articleLinks || [];
+
+    const state = {
+      lane: "Wszystkie",
+      query: ""
+    };
+
+    const layout = {
+      width: 5600,
+      pad: 90,
+      axisTop: 54,
+      laneTop: 92,
+      laneHeight: 158,
+      markerWidth: 66,
+      markerSlotGap: 56
+    };
+
+    const ticks = [
+      { label: "8 mln BP", bp: 8000000 },
+      { label: "6 mln", bp: 6000000 },
+      { label: "4,5 mln", bp: 4500000 },
+      { label: "3 mln", bp: 3000000 },
+      { label: "2 mln", bp: 2000000 },
+      { label: "600 tys.", bp: 600000 },
+      { label: "300 tys.", bp: 300000 },
+      { label: "130 tys.", bp: 130000 },
+      { label: "70 tys.", bp: 70000 },
+      { label: "50 tys.", bp: 50000 },
+      { label: "40 tys.", bp: 40000 },
+      { label: "20 tys.", bp: 20000 },
+      { label: "1 tys.", bp: 1000 },
+      { label: "dziś", bp: 1 }
+    ];
+
+    const timelineCanvas = document.getElementById("timelineCanvas");
+    const laneLabels = document.getElementById("laneLabels");
+    const descriptiveGrid = document.getElementById("descriptiveGrid");
+    const hoverPreview = document.getElementById("hoverPreview");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const modalBody = document.getElementById("modalBody");
+
+    const allInteractive = [...DATA.events, ...DATA.descriptiveItems];
+
+    function xForBP(bp) {
+      const safe = Math.max(Number(bp) || 1, 1);
+      const maxLog = Math.log10(8000000);
+      const minLog = Math.log10(1);
+      const ratio = (maxLog - Math.log10(safe)) / (maxLog - minLog);
+      return layout.pad + ratio * (layout.width - layout.pad * 2);
+    }
+
+    function laneTop(lane) {
+      return layout.laneTop + DATA.lanes.indexOf(lane) * layout.laneHeight;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function compactText(text, limit = 220) {
+      const normalized = String(text || "").replace(/\s+/g, " ").trim();
+      return normalized.length > limit ? normalized.slice(0, limit - 1) + "…" : normalized;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function sourceMetaHtml(source) {
+      if (source.doi) return `<span class="doi-label">DOI: ${escapeHtml(source.doi)}</span>`;
+      if (source.note) return `<span class="doi-label">${escapeHtml(source.note)}</span>`;
+      return "";
+    }
+
+    function sourceLinkHtml(source) {
+      const href = escapeHtml(source.url);
+      const label = escapeHtml(source.summary || source.title || source.url);
+      return `
+        <span class="source-item">
+          <a class="source-link" href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>
+          ${sourceMetaHtml(source)}
+        </span>
+      `;
+    }
+
+    function renderSourceLinks(sources, compact = false) {
+      if (!sources || !sources.length) return "";
+      return `<div class="source-links${compact ? " compact" : ""}">${sources.map(sourceLinkHtml).join("")}</div>`;
+    }
+
+    function linkText(text) {
+      let html = escapeHtml(text);
+      citationLinks.forEach(source => {
+        const citation = escapeHtml(source.citation);
+        const href = escapeHtml(source.url);
+        const anchor = `<a class="source-link" href="${href}" target="_blank" rel="noopener noreferrer">${citation}</a>`;
+        html = html.split(citation).join(anchor);
+      });
+      return html;
+    }
+
+    function sourceForBibliographyEntry(text) {
+      const normalized = String(text || "").toLowerCase();
+      return articleLinks.find(source => source.title && normalized.includes(String(source.title).toLowerCase()));
+    }
+
+    function bibliographyEntryHtml(text) {
+      const source = sourceForBibliographyEntry(text);
+      if (!source) return linkText(text);
+      return `
+        <a class="source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>
+        ${sourceMetaHtml(source)}
+      `;
+    }
+
+    function fieldValueHtml(item, field) {
+      if (field.label === "Źródła" && item.sourceLinks && item.sourceLinks.length) {
+        return renderSourceLinks(item.sourceLinks);
+      }
+      return linkText(field.value);
+    }
+
+    function searchable(item) {
+      return [
+        item.title,
+        item.timeLabel,
+        item.group,
+        item.lane,
+        item.sourceSummary,
+        item.text,
+        ...(item.fields || []).flatMap(field => [field.label, field.value])
+      ].join(" ").toLowerCase();
+    }
+
+    function passesFilters(item) {
+      const laneMatch = state.lane === "Wszystkie" || item.lane === state.lane;
+      const queryMatch = !state.query || searchable(item).includes(state.query);
+      return laneMatch && queryMatch;
+    }
+
+    function renderControls() {
+      const controls = document.getElementById("controls");
+      ["Wszystkie", ...DATA.lanes].forEach(lane => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pill" + (lane === state.lane ? " active" : "");
+        button.textContent = lane;
+        button.dataset.lane = lane;
+        button.addEventListener("click", () => {
+          state.lane = lane;
+          document.querySelectorAll(".pill").forEach(el => el.classList.toggle("active", el.dataset.lane === lane));
+          applyFilters();
+        });
+        controls.appendChild(button);
+      });
+    }
+
+    function renderIntro() {
+      document.getElementById("introText").textContent = DATA.intro;
+      const stats = document.getElementById("stats");
+      [
+        ["wydarzeń na osi", DATA.events.length],
+        ["wątków tematycznych", DATA.lanes.length],
+        ["pozycji bibliografii", DATA.literature.length],
+        ["artefaktów i regionów", DATA.tableRows.length]
+      ].forEach(([label, value]) => {
+        const node = document.createElement("div");
+        node.className = "stat";
+        node.innerHTML = `<strong>${value}</strong> ${label}`;
+        stats.appendChild(node);
+      });
+    }
+
+    function renderAxis() {
+      ticks.forEach(tick => {
+        const node = document.createElement("div");
+        node.className = "tick";
+        node.style.left = `${xForBP(tick.bp)}px`;
+        node.innerHTML = `<span>${tick.label}</span>`;
+        timelineCanvas.appendChild(node);
+      });
+    }
+
+    function renderLanes() {
+      const totalHeight = layout.laneTop + DATA.lanes.length * layout.laneHeight + 42;
+      document.getElementById("timelineGrid").style.minHeight = `${totalHeight}px`;
+      laneLabels.style.minHeight = `${totalHeight}px`;
+      timelineCanvas.style.minHeight = `${totalHeight}px`;
+
+      DATA.lanes.forEach((lane, index) => {
+        const top = laneTop(lane);
+        const label = document.createElement("div");
+        label.className = "lane-label";
+        label.style.top = `${top + 10}px`;
+        label.style.height = `${layout.laneHeight - 12}px`;
+        label.textContent = lane;
+        laneLabels.appendChild(label);
+
+        const rule = document.createElement("div");
+        rule.className = "lane-rule";
+        rule.style.top = `${top}px`;
+        timelineCanvas.appendChild(rule);
+      });
+    }
+
+    function eventPosition(item) {
+      const start = xForBP(item.startBP);
+      const end = xForBP(item.endBP || item.startBP);
+      const left = Math.min(start, end);
+      const right = Math.max(start, end);
+      const center = (left + right) / 2;
+      const markerLeft = clamp(center - layout.markerWidth / 2, layout.pad / 2, layout.width - layout.markerWidth - layout.pad / 2);
+      return { left, right, center, markerLeft };
+    }
+
+    function bpShort(bp) {
+      if (!bp || bp <= 1) return "dziś";
+      if (bp >= 1000000) {
+        const value = bp / 1000000;
+        return `${Number.isInteger(value) ? value : value.toFixed(1).replace(".", ",")} mln`;
+      }
+      if (bp >= 1000) {
+        const value = bp / 1000;
+        return `${Number.isInteger(value) ? value : value.toFixed(1).replace(".", ",")} tys.`;
+      }
+      return `${bp} BP`;
+    }
+
+    function markerDate(item) {
+      if (item.startBP && item.endBP && item.startBP !== item.endBP) {
+        return `${bpShort(Math.max(item.startBP, item.endBP))}–${bpShort(Math.min(item.startBP, item.endBP))}`;
+      }
+      return bpShort(item.startBP);
+    }
+
+    function stackedTimelineEvents() {
+      const entries = DATA.events.map((item, index) => ({ item, index, pos: eventPosition(item), stack: 0 }));
+      DATA.lanes.forEach(lane => {
+        const lastCenterByStack = [];
+        entries
+          .filter(entry => entry.item.lane === lane)
+          .sort((a, b) => a.pos.center - b.pos.center)
+          .forEach(entry => {
+            let stack = lastCenterByStack.findIndex(lastCenter => entry.pos.center - lastCenter > layout.markerWidth + 12);
+            if (stack === -1) {
+              stack = lastCenterByStack.length;
+            }
+            entry.stack = stack;
+            lastCenterByStack[stack] = entry.pos.center;
+          });
+      });
+      return entries.sort((a, b) => a.index - b.index);
+    }
+
+    function renderEvent(entry) {
+      const item = entry.item;
+      const color = laneColors[item.lane] || "#1f7a68";
+      const y = laneTop(item.lane);
+      const pos = entry.pos;
+
+      if (item.endBP && item.endBP !== item.startBP) {
+        const bar = document.createElement("div");
+        bar.className = "range-bar filterable";
+        bar.dataset.id = item.id;
+        bar.style.setProperty("--lane-color", color);
+        bar.style.left = `${pos.left}px`;
+        bar.style.top = `${y + 16}px`;
+        bar.style.width = `${Math.max(pos.right - pos.left, 42)}px`;
+        timelineCanvas.appendChild(bar);
+      }
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "event-card filterable";
+      card.dataset.id = item.id;
+      card.style.setProperty("--lane-color", color);
+      card.style.left = `${pos.markerLeft}px`;
+      card.style.top = `${y + 36 + entry.stack * layout.markerSlotGap}px`;
+      card.setAttribute("aria-label", `${item.title}. ${item.timeLabel}. ${item.sourceSummary}`);
+      card.innerHTML = `
+        <span class="marker-symbol" aria-hidden="true">${laneSymbols[item.lane] || "●"}</span>
+        <span class="marker-date" aria-hidden="true">${markerDate(item)}</span>
+        <span class="sr-only">${item.title}</span>
+      `;
+      wireInteractive(card, item);
+      timelineCanvas.appendChild(card);
+    }
+
+    function wireInteractive(node, item) {
+      node.addEventListener("click", () => openModal(item));
+      node.addEventListener("mouseenter", event => showPreview(event, item));
+      node.addEventListener("mousemove", movePreview);
+      node.addEventListener("mouseleave", hidePreview);
+      node.addEventListener("focus", event => showPreview(event, item));
+      node.addEventListener("blur", hidePreview);
+    }
+
+    function showPreview(event, item) {
+      hoverPreview.style.setProperty("--lane-color", laneColors[item.lane] || "#1f7a68");
+      hoverPreview.innerHTML = `
+        <strong>${escapeHtml(item.title)}</strong>
+        <span>${[item.timeLabel, item.lane, item.group].filter(Boolean).map(escapeHtml).join(" · ")}</span>
+        <p>${linkText(compactText(item.text, 260))}</p>
+        <em>Źródła:</em>
+        ${renderSourceLinks(item.sourceLinks, true)}
+      `;
+      hoverPreview.style.display = "block";
+      movePreview(event);
+    }
+
+    function movePreview(event) {
+      const margin = 16;
+      const x = Math.min(event.clientX + 18, window.innerWidth - hoverPreview.offsetWidth - margin);
+      const y = Math.min(event.clientY + 18, window.innerHeight - hoverPreview.offsetHeight - margin);
+      hoverPreview.style.left = `${Math.max(margin, x)}px`;
+      hoverPreview.style.top = `${Math.max(margin, y)}px`;
+    }
+
+    function hidePreview() {
+      hoverPreview.style.display = "none";
+    }
+
+    function openModal(item) {
+      hidePreview();
+      modalTitle.textContent = item.title;
+      modalSubtitle.textContent = [item.timeLabel, item.lane, item.group].filter(Boolean).join(" · ");
+      modalBody.innerHTML = "";
+      item.fields.forEach(field => {
+        const row = document.createElement("div");
+        row.className = "field";
+        row.innerHTML = `
+          <div class="field-label">${escapeHtml(field.label)}</div>
+          <div class="field-value">${fieldValueHtml(item, field)}</div>
+        `;
+        modalBody.appendChild(row);
+      });
+      modalBackdrop.classList.add("open");
+      document.getElementById("modalClose").focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    function renderTimeline() {
+      stackedTimelineEvents().forEach(renderEvent);
+    }
+
+    function renderDescriptiveItems() {
+      DATA.descriptiveItems.forEach(item => {
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "info-tile filterable";
+        node.dataset.id = item.id;
+        node.style.setProperty("--lane-color", laneColors[item.lane] || "#1f7a68");
+        node.innerHTML = `
+          <div class="event-meta">
+            <span class="event-source">${escapeHtml(item.lane)}</span>
+            <span class="event-time">${escapeHtml(item.timeLabel)}</span>
+          </div>
+          <div class="event-title">${escapeHtml(item.title)}</div>
+          <div class="event-group">${escapeHtml(item.group)}</div>
+        `;
+        wireInteractive(node, item);
+        descriptiveGrid.appendChild(node);
+      });
+    }
+
+    function renderModelSections() {
+      const modelGrid = document.getElementById("modelGrid");
+      DATA.modelSections.forEach(section => {
+        const node = document.createElement("article");
+        node.className = "model-block";
+        node.innerHTML = `<h3>${linkText(section.title)}</h3>${section.items.map(item => `<p>${linkText(item)}</p>`).join("")}`;
+        modelGrid.appendChild(node);
+      });
+    }
+
+    function renderLists() {
+      document.getElementById("milestoneSummary").textContent = DATA.milestoneTitle;
+      document.getElementById("literatureSummary").textContent = DATA.literatureTitle;
+
+      const milestoneList = document.getElementById("milestoneList");
+      DATA.milestones.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = linkText(item);
+        milestoneList.appendChild(li);
+      });
+
+      const literatureList = document.getElementById("literatureList");
+      DATA.literature.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = bibliographyEntryHtml(item);
+        literatureList.appendChild(li);
+      });
+
+    }
+
+    function renderTable() {
+      const table = document.getElementById("sourceTable");
+      const thead = document.createElement("thead");
+      thead.innerHTML = `<tr>${DATA.tableHeader.map(col => `<th>${col}</th>`).join("")}</tr>`;
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      DATA.tableRows.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = DATA.tableHeader.map(col => `<td>${tableCellValue(row, col)}</td>`).join("");
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+    }
+
+    function tableCellValue(row, col) {
+      if (col !== "Źródło") return linkText(row[col]);
+      const numbers = [];
+      String(row[col]).replace(/(\d+)(?:\s*-\s*(\d+))?/g, (_match, start, end) => {
+        const first = Number(start);
+        const last = end ? Number(end) : first;
+        for (let number = first; number <= last; number += 1) numbers.push(number);
+      });
+      const summaries = numbers
+        .filter((number, index) => numbers.indexOf(number) === index)
+        .map(number => sourceLookup.get(String(number)))
+        .filter(Boolean);
+      return summaries.length ? renderSourceLinks(summaries) : escapeHtml(row[col]);
+    }
+
+    function applyFilters() {
+      const lookup = new Map(allInteractive.map(item => [item.id, item]));
+      document.querySelectorAll(".filterable").forEach(node => {
+        const item = lookup.get(node.dataset.id);
+        node.classList.toggle("hidden", item ? !passesFilters(item) : false);
+      });
+    }
+
+    function initSearch() {
+      const search = document.getElementById("search");
+      const syncSearch = event => {
+        state.query = event.target.value.trim().toLowerCase();
+        applyFilters();
+      };
+      search.addEventListener("input", syncSearch);
+      search.addEventListener("search", syncSearch);
+      search.addEventListener("change", syncSearch);
+    }
+
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", event => {
+      if (event.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeModal();
+    });
+
+    renderIntro();
+    renderControls();
+    renderAxis();
+    renderLanes();
+    renderTimeline();
+    renderDescriptiveItems();
+    renderModelSections();
+    renderLists();
+    renderTable();
+    initSearch();
+    applyFilters();
+  </script>
+</body>
+</html>
